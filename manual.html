@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/*theme*/(function(){var t;try{t=localStorage.getItem('solar.theme')}catch(e){}var m=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):{matches:false};function a(){var d=t==='dark'||(t!=='light'&&m.matches);document.documentElement.setAttribute('data-theme',d?'dark':'light')}a();try{m.addEventListener('change',function(){if(t!=='dark'&&t!=='light')a()})}catch(e){}window.solarTheme={get:function(){return t==='dark'||t==='light'?t:'auto'},set:function(v){t=v;try{if(v==='dark'||v==='light')localStorage.setItem('solar.theme',v);else localStorage.removeItem('solar.theme')}catch(e){}a()}}})();</script>
+<script>/*app*/try{if(navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))document.documentElement.classList.add('app')}catch(e){}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Solar Sentinel · User manual</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="favicon.png?v=4" type="image/png" sizes="96x96">
+<link rel="icon" href="favicon.svg?v=4" type="image/svg+xml">
+<style>
+:root,section{color-scheme:light;--bg:#f3f4f1;--surface:#fff;--surface-2:#f0f1ee;--ink:#1d2a33;--ink-2:#3d4a53;--muted:#66717a;--line:#e6e7e3;--ocean:#2a7d87;--peach:#d9894f;
+--good:#2e8b57;--warn:#b8780f;--bad:#b3261e;--bar:linear-gradient(100deg,#1d2a33 0%,#24414b 55%,#2a5f68 100%);--page-w:900px}
+:root[data-theme=dark],:root[data-theme=dark] section,body{color-scheme:dark;--bg:#1d2a33;--surface:#161f25;--surface-2:#1f2a32;--ink:#e7ebee;--ink-2:#c5ccd1;--muted:#9aa7b0;--line:#27333b;--ocean:#5fb6bf;--peach:#e39a63;--good:#6fd39a;--warn:#f0b35a;--bad:#ff8a80}
+/* Titillium Web (SIL Open Font License 1.1, see fonts/OFL.txt). The files are part of the app: nothing is loaded from another site, and they work offline. */
+@font-face{font-family:"Titillium Web";font-weight:300;font-style:normal;font-display:swap;src:url(fonts/titillium-web-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:"Titillium Web";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/titillium-web-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Titillium Web";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/titillium-web-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Titillium Web";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/titillium-web-latin-700-normal.woff2) format("woff2")}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Titillium Web",-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+/* One ground: the banner's colour and fade run behind the whole page in both themes (one fixed layer, so it stays
+   put while the page scrolls); the banner is see-through on it. Only the tiles follow the theme: light tiles in the
+   light theme, darker panels in the dark one. Everything outside a tile uses the dark set of colours (see
+   one_ground in tools/theme.py). */
+/* the ground ends in one plain colour along the bottom edge, and html has that colour in a Home Screen app: see the status page (2.22.0) */
+html{background:#1d2a33}
+html.app{background:#2a5f68}
+@media (display-mode:standalone){html{background:#2a5f68}}
+:root body{background:transparent}
+:root body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(to bottom,rgba(42,95,104,0) 62%,#2a5f68 100%),var(--bar);pointer-events:none}
+:root .band{background:transparent}
+.band{background:var(--bar);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+.band-in{position:relative;max-width:var(--page-w);margin:0 auto;padding:24px clamp(12px,3vw,28px)}
+.tile{position:absolute;left:clamp(12px,3vw,28px);top:24px;width:56px;height:56px;border-radius:12px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center}
+.eyebrow{color:rgba(255,255,255,.7);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+h1{margin:2px 0 4px;font-size:clamp(26px,4.2vw,34px);line-height:1.1;font-weight:600}h1 span{font-weight:300}
+.lede{margin:0;color:rgba(255,255,255,.85)}
+@media (max-width:760px){.band-in{padding-top:18px;padding-bottom:18px}}
+.idx{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.idx-in{max-width:var(--page-w);margin:0 auto;padding:0 clamp(12px,3vw,28px);display:flex;overflow-x:auto;white-space:nowrap}
+.idx a{color:var(--ink-2);text-decoration:none;font-weight:500;padding:11px 12px 8px;border-bottom:3px solid transparent;flex:none}
+.idx a:first-child{margin-left:-12px}.idx a:hover{border-bottom-color:#5fb6bf}
+main{max-width:var(--page-w);margin:0 auto;padding:20px clamp(12px,3vw,28px) 40px}
+section{background:var(--surface);border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.07);padding:18px 20px;margin-bottom:16px;scroll-margin-top:60px}
+h2{font-size:20px;margin:0 0 8px}h3{font-size:16px;margin:16px 0 4px}
+p{margin:0 0 10px;color:var(--ink-2)}ul,ol{margin:0 0 10px;padding-left:22px;color:var(--ink-2)}li{margin:3px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 10px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--surface-2);color:var(--muted);font-weight:500;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:0}
+.good{background:var(--good)}.warn{background:var(--warn)}.bad{background:var(--bad)}
+.tag{font-size:13px;color:var(--muted)}
+code{background:var(--surface-2);padding:1px 5px;border-radius:4px;font-size:.92em;overflow-wrap:anywhere}
+/* a long address in running text (the timer's status address) breaks instead of making the page slide sideways on a 320 px screen */
+main{overflow-wrap:break-word}
+a{color:var(--ocean)}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:12px;white-space:nowrap}
+.chip.good{background:#e4f2e9;color:#1f6b45}.chip.worn{background:#fbefd9;color:#8a5a00}.chip.bad{background:#fbe4e2;color:#b3261e}.chip.info{background:var(--surface-2);color:var(--muted)}
+:root[data-theme=dark] .chip.good{background:rgba(111,211,154,.14);color:#6fd39a}
+:root[data-theme=dark] .chip.worn{background:rgba(255,214,102,.13);color:#ffd666}
+:root[data-theme=dark] .chip.bad{background:rgba(255,138,128,.14);color:#ff8a80}
+.note{color:var(--muted);font-size:14px}
+.tw{overflow-x:auto}
+/*one ground*/section{color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="band"><div class="band-in">
+  <h1>Solar Sentinel <span>user manual</span></h1>
+  <p class="lede">Written for app version 3.1.1 · 1 January 2027</p>
+</div></header>
+<nav class="idx"><div class="idx-in">
+  <a href="#open">Opening</a><a href="#fresh">How fresh</a><a href="#now">Now</a><a href="#alerts">Alerts</a><a href="#notify">Notifications</a><a href="#charts">Charts</a><a href="#days">Days</a><a href="#tests">Tests</a><a href="#privacy">Privacy</a><a href="#trouble">Problems</a><a href="#versions">Versions</a>
+</div></nav>
+<main>
+
+<section id="open">
+<h2>What it is and how to open it</h2>
+<p>Solar Sentinel shows how each of your off-grid solar sites is doing: battery charge, what is charging or being used right now, the last few days in charts, and a day-by-day table. Its <a href="#tests">Tests</a> section plans and records battery, adapter and panel tests with the ATORCH DL24. It is one web page that works the same on a phone, a tablet and a computer. <a href="./?v=3.1.1">Back to the page</a>.</p>
+<h3>Put it on your phone's home screen</h3>
+<ol>
+<li>Open the page's address in Safari (on Android, in Chrome).</li>
+<li>Tap Share, then <b>Add to Home Screen</b>. It gets its own "Solar Sentinel" icon and opens full screen, like an app. The phone keeps the icon and the name it saw when you added it: after an icon or name change, remove the icon from the home screen and add it again (the passphrase, and the GitHub token for Tests sync and Get latest, then have to be entered again in the new home-screen app). The home-screen app keeps its own storage, separate from Safari, so it counts as a new device: enter the passphrase and paste the GitHub token again (Tests › Results › Sync and backup). If another browser on the phone still has the token, open Tests there and tap <b>Copy token</b>, then paste it in the home-screen app. If no device has it any more, regenerate it on GitHub (Settings › Developer settings › Personal access tokens › Fine-grained tokens › your token › Regenerate token) and paste the new one; its permissions stay the same. Without the token it shows the last published readings and can't fetch new ones.</li>
+</ol>
+<h3>Dark or light</h3>
+<p>The <b>◐</b> button at the left end of the top bar switches the look: <b>◐ Automatic</b> follows the phone or computer (dark when the device is in dark mode), <b>☾ Dark</b> and <b>☀ Light</b> keep that look whatever the device does. Each tap moves to the next. The choice is remembered on that device and browser, and the status pages, Tests and this manual all follow it; on another device (the Mac, for example) set it once there too. In both looks the page itself keeps one background, the dark blue-green fade of the top bar; what changes is the tiles: white in Light, dark in Dark.</p>
+<h3>Unlock</h3>
+<p>The readings are encrypted. The first time on each device (and once more inside the home-screen icon, which keeps its own storage), type your passphrase and tap <b>Unlock</b>. With <b>Remember on this device</b> ticked, the device keeps the key and opens straight away next time.</p>
+<ul>
+<li><b>Lock this device</b> (on the Settings page, behind the gear in the top bar) removes the saved key from that device, and switches <a href="#notify">notifications</a> off there.</li>
+<li>To change the passphrase, change the <code>DASH_PASS</code> secret in the private <code>solar</code> repository on GitHub. From the next update on, every device asks for the new one.</li>
+</ul>
+</section>
+
+<section id="fresh">
+<h2>How fresh the numbers are</h2>
+<ol>
+<li>Each charge controller sends its readings to the SolarGuardian cloud over WiFi: battery voltage every minute, everything else (current, solar and load power, temperatures, charger state) every 10 minutes.</li>
+<li>A collector on GitHub fetches the new readings, works out the daily totals and alerts, encrypts everything and updates this page. A timer outside GitHub starts it every 15 minutes, at 7, 22, 37 and 52 minutes past the hour: a small Cloudflare Worker called solar-scheduler, in your own Cloudflare account. Its script and its timing are kept in the solar repository on GitHub and are deployed from there, so nothing is edited in Cloudflare. GitHub's own hourly timer stays as a backup, but it often runs late and skips hours. No reading is ever lost: each run fetches everything logged since the previous one.</li>
+<li><b>↻ Get latest</b>, at the right end of the top bar, starts the collector straight away. While it runs the button shows a spinning wheel and the top bar counts the time ("Fetching… 0:45") and the page shows the new readings as soon as they are published, usually after one to two minutes; a message then says up to what time the readings go. If a run is already going, it waits for that one instead of starting another.</li>
+<li><b>Pull down to refresh.</b> In the Home Screen app (opened from its icon on the phone), put a finger on the page while it is at its top, pull down and let go: it does the same as ↻. While you pull, the top bar says "Pull to refresh"; once you have pulled far enough it says "Release to refresh", and ↻ turns with your finger. If you slide back up before letting go, nothing happens. Further down the page the finger just scrolls, and the gesture does nothing while a box is open or while readings are already being fetched. In Safari or another browser the page leaves this gesture alone: there it is the browser's own, which loads the page again.</li>
+<li>When you open the page (or come back to it) and the data is more than 30 minutes old, it does the same by itself, at most once every 10 minutes.</li>
+<li>Otherwise the page checks for newly published data every 5 minutes while it is open.</li>
+</ol>
+<p>Get latest needs the GitHub token from <a href="#t-sync">Settings › Sync and backup</a> on that device, with <b>Actions › Read and write</b> added to its permissions (on github.com: Settings › Developer settings › Fine-grained tokens › your token › Edit). Without a token, ↻ just reloads the latest published data. GitHub includes $12 of run time free every month; the collector uses GitHub's small 1-core runner at $0.002 a run, so about 6,000 runs fit. Every 15 minutes is about 3,000 a month, half the allowance, plus one for each fetch of your own. GitHub e-mails you at 90 % and 100 % of the allowance; at 100 % the runs stop until the next month.</p>
+<p>The Settings page (the gear in the top bar) shows both times: <b>Data as of</b> is when the collector last ran; <b>readings … ago</b> is the age of the newest reading. Times are Italian time, wherever you are.</p>
+<h3 id="offline">Without a connection</h3>
+<p>The app also opens with no connection (in a plane, or with no signal). It then shows the last readings this device loaded, and a bar under the top one says <b>Offline · showing the readings saved on this device</b>. The Settings page still gives their time. When the connection is back the page catches up by itself within a minute; ↻ does it at once.</p>
+<ul>
+<li>The copy is saved the first time the app is opened <b>with</b> a connection after version 2.8.0, and refreshed every time new readings are shown. The home-screen app keeps its own copy, so open it once from the home screen while connected.</li>
+<li>The saved readings stay encrypted on the device. With <b>Remember on this device</b> ticked the app opens straight away; otherwise your passphrase opens it, also without a connection.</li>
+<li><b>Tests</b> works offline too: plan, record and change records as usual. They are kept on the device and go to GitHub by themselves when the connection is back; until then the top bar says "Offline" and ↻ has an amber ring.</li>
+<li>↻ Get latest needs a connection (it asks the collector on GitHub). This manual opens offline as well.</li>
+</ul>
+</section>
+
+<section id="now">
+<h2>Now</h2>
+<p>The first section. A small see-through bar at the bottom centre of the screen takes you from one section to another. Each has a sign: a sun for <b>Now</b>, a line for <b>Charts</b>, a calendar for <b>Days</b> and a bolt for <b>Tests</b>. The one you are in is the lighter pill, with its word beside its sign. It is the same on a phone and on a computer, and the page stays visible through it.</p>
+<p id="swipe"><b>Swipe from page to page</b> (since 2.29.0). Slide a finger to the left for the next page of that bar, to the right for the one before: Now, Charts, Days, Tests. The page follows your finger; let go early and it comes back. At the first and the last page it only gives a little. Three places keep the finger for themselves first:</p>
+<ul>
+<li><b>A chart</b>: a slow slide shows its values, and only a quick flick across it turns the page.</li>
+<li><b>The table of Days</b>: it scrolls sideways. Once it stands at its end, the next slide in that direction turns the page.</li>
+<li><b>A field in Tests</b>: start the slide beside it.</li>
+</ul>
+<p>Start a little away from the edge of the screen: at the very edge the gesture is the iPhone's own. In Tests, a record or a list of tools that is typed and not saved holds the page, and a message says so; the bar at the bottom still leads away at once, and what is not saved is then lost. Nothing turns on Settings or while a box is open. Tests is a page file of its own, so with a slow connection a wheel turns for a moment on the way there and back.</p>
+<p>One card per site. The top bar holds three buttons: ◐ and a gear (two cogs) at the left end, ↻ at the right end. The gear opens <b>Settings</b>, a page with <b>Data as of</b>, <b>Sync and backup</b> (the GitHub token), <b>Version history</b>, <b>User manual</b> and <b>Lock this device</b>. There the gear turns into an arrow that leads back to where you were. Between the two ends the bar says how long ago the readings on the page were refreshed ("5 min ago", "2 hr ago"); while new readings are being fetched it counts the time there. A faded bar appears under it, in the middle, only when there is something to know. Its lighter part is the name of the site that needs attention, with an amber dot (Check) or a red one (Act now), and beside it stands what is wrong, and how many more sites have something. <b>Tap it</b> and that site's card opens, from Charts, Days and Settings too. Each card shows its own alerts, also while it is shut.</p>
+<div class="scroll"><table>
+<tr><th>Colour</th><th>Means</th></tr>
+<tr><td><span class="dot good"></span> OK</td><td>Nothing to do.</td></tr>
+<tr><td><span class="dot warn"></span> Check</td><td>Worth a look: getting low or close to a limit.</td></tr>
+<tr><td><span class="dot bad"></span> Act now</td><td>The battery is nearly empty, a limit was crossed, or the site has sent no readings for over 3 hours.</td></tr>
+</table></div>
+<p>A bar that says <b>Readings … old</b> is about the page, not a site: the collector has not run for over 3 hours (GitHub skipped it, or it is failing), so everything shown is from that time. The site colours then show how things stood at that time. With a token on the device the page fetches new readings by itself; otherwise tap ↻.</p>
+<p>Red, amber and green are used only for these meanings: on the dot beside a site, on the words Check and Act now, and in the alert lines. OK is written in grey, and the picture of a site carries no colour of a state: it is painted in the teal fade of the page. The teal and orange in charts are just colours.</p>
+<h3>On each site card</h3>
+<p><b>On the phone</b> a card first shows only the site's name, its state (OK, Check, Act now) and the picture. Tap the name or the picture to open the rest of the card: the charge note, the last 24 hours, the six figures and the Charts button. Tap again to close it. A small arrow beside the state shows which way it goes, and the phone remembers which cards you left open. A site's own alert lines stay visible when the card is closed. On a computer or tablet the cards are always open.</p>
+<p>Every card has the same layout: a picture of the site, a line on its charge, a small chart of the last 24 hours and six key figures. The small chart shows the charge (or the battery voltage where there is no count), read like <a href="#charts">every chart</a>; the pale bars along its foot are the sun, tallest at the most watts of those 24 hours.</p>
+<h3>The picture</h3>
+<div class="scroll"><table>
+<tr><th>Part</th><th>What it shows</th></tr>
+<tr><td>Sun or moon, and panel</td><td>Solar power right now, with the panel voltage beside "solar now". When the reading is more than 20 minutes old the label gives its time instead ("solar 08:42"), and the same for the load. Three states: a <b>glowing sun</b> and a bright panel while the panel produces (1 W or more); a <b>pale sun</b> and the label "daylight" when the panel sees light but gives nothing (dawn, dusk, very heavy cloud, or a full battery with nothing to supply); a <b>moon with stars</b>, a dark panel and the label "night" when the panel is in the dark. Day and night are read from the panel itself: its voltage is under 1 V in the dark and above 13 V from about 20 minutes before sunrise to 20 minutes after sunset.</td></tr>
+<tr><td>Charger</td><td>Drawn as the charge controller, with its display and terminal screws. The display shows the stage: No charge, Boost (charging up), Float (full, topping up) or Equalise; the bolt lights up while the panel is charging.</td></tr>
+<tr><td>Moving lines and arrows</td><td>Where the energy is flowing right now; the arrow on each line travels along it, the way the current flows: panel to charger when there is sun (with the panel current in amps, worked out from the panel's power and voltage); charger to battery while it charges, battery to charger while it supplies the load (the amps are written on that line, + charging, − using); charger to load while the load draws power (with the load current in amps). Currents under 1 A are shown with two decimals, as in the SolarGuardian app. A grey line carries nothing; all lines turn grey and stop when the readings are more than 3 hours old. A dotted grey line to the load means the load is wired straight to the battery and is not measured. The lines stand still if your device is set to reduce motion.</td></tr>
+<tr><td>Battery</td><td>Drawn as a glass shell, filled to the charge: counted amp-hours since full for sites with a count, otherwise full when the charger was in Float within the last 30 hours. The fill has the teal fade of the page whatever the charge. When a lithium battery is under 30 % the site shows <b>Check</b>, under 15 % <b>Act now</b>, each with an alert line; a gel battery is judged by its voltage (<a href="#alerts">the limits</a>). The charge and the battery voltage are written on it, and each digit changes colour where it crosses the fill line so it stays readable; underneath is the battery temperature, in amber with "too cold to charge" when a lithium battery is at or below 0 °C.</td></tr>
+<tr><td>Load lamp</td><td>Power used by the load right now, with the load voltage beside "load now". The lamp glows while the load draws power and is grey when it draws nothing. Where the load is wired straight to the battery it is <b>estimated</b>, and at the Stable, where it cannot be metered, the figure measured from the charger is shown with a ≈ (see below).</td></tr>
+</table></div>
+<h3>A load wired straight to the battery</h3>
+<p>Where the load is connected to the battery instead of the controller's load output, the controller cannot measure it. It can still be worked out when the load is steady (an electric fence energizer, for example): while the charger holds its float voltage the battery is full, so everything the charger delivers goes to the load. The median of that current over the last 14 days is taken as the load (shown as "load (estimated)", currently about 0.14 A, 1.9 W). From it the page works out the battery current (charger current minus the load), the charge count (back to full whenever the float voltage is held), the no-sun reserve, Out Ah and Load Wh. All of these are estimates and say so. The estimate updates itself every sunny day; wiring the load through the controller makes everything measured.</p>
+<p id="stable-load"><b>The Stable's load.</b> Its load (a fence energizer and a WiFi switch) was wired straight to the battery until 28 Dec 2026, about 12:37, and runs through the controller's load output since about 13:00. The controller cannot meter it either way. An energizer draws its current in short pulses and each reading is one instant, so the controller's load current, and its battery current, jump between about 0 and 0.2 A from one reading to the next. SolarGuardian's own app shows the same.</p>
+<p>The load is therefore <b>measured from the charger</b>. From one full battery to the next, everything the charger delivered went to the load. So the amp-hours the charger gave from the end of one day's full charge to the end of the next, divided by the hours between, is what the load really took over that stretch, and the app works that stretch out with that figure. A fence that draws more in wet weather shows up as more. After days without sun there is no full battery, and the next one closes the longer stretch with one figure. Two kinds of time have no measurement of their own:</p>
+<ul>
+<li><b>Since the last full battery</b> (today, and the days of a sunless run): the app takes the typical day of the last 7 (the middle one of the measured days, when there are at least 3), otherwise the usual figure. When the battery is next full, that stretch gets its real figure and those days are worked out again, so the last day or two can still change a little.</li>
+<li><b>Stretches with holes in the readings</b> (the Stable's WiFi drops out at times): the usual figure, <b>0.154 A</b>. That is what the charger delivered on average over the 197 complete days of readings before the rewiring, and it is also the middle value of all the measured stretches of the year.</li>
+</ul>
+<p>Everything that rests on the load at the Stable (battery current, charge count, in and out, no-sun reserve, full cycles) carries a ≈: a measured stretch is exact only if the battery was equally full at both its ends, and a single day moves by about a tenth either way (a cloud between two readings, a battery not quite as full as the day before). Today's figure appears about an hour and a half after the charger stops holding the battery full. Over the year of readings so far, about half the time lies in measured stretches (155 of them, from 0.117 to 0.339 A).</p>
+<p id="load-check"><b>Load check.</b> The row <b>Load check</b> on the Stable's card compares the measured days with the usual 0.154 A. The load is <b>as usual</b> while the typical day of the last 7 is within 20 % of it, that is between 0.123 and 0.185 A; otherwise the row says <b>higher</b> or <b>lower than usual</b> and the Stable shows <b>Check</b>, with the figure found. With fewer than 3 measured days in those 7, after a run of days without sun or without readings, there is no verdict yet. Higher than usual has two possible causes the readings cannot tell apart: the load is taking more (something added, the heater switched on, an energizer working harder on a wet or overgrown fence), or the battery was catching up after sunless days, when the charger also has to deliver more for a while. Tried day by day on the year of older readings (22 December 2025 to 10 December 2026), the check gave a verdict on 172 of 346 days: as usual on 136, higher on 36, in five spells of 3 to 15 days with a typical day of about 0.19 to 0.33 A: 2 to 7 January, 11 to 16 February, 28 March to 11 April, 5 to 7 June and 21 to 26 September 2026.</p>
+<p>What the rewiring does give: the controller's low-voltage protection now covers the energizer, so it is switched off before the battery runs too low.</p>
+<h3>Under the picture</h3>
+<div class="scroll"><table>
+<tr><th>Item</th><th>What it shows</th></tr>
+<tr><td>Charge line</td><td>Amp-hours left and when the count last started from full (for a lithium bank put in full, that day). The count starts again from full each time the charger reaches <b>Float</b> and can never go above full. Lithium voltage barely changes between about 20 and 90 %, so this count is the reliable gauge. For a worn battery the capacity is what it can still deliver (for example about 15 Ah usable). Where the load is not metered, the line says when the charger was last in Float.</td></tr>
+<tr><td>Last 24 h</td><td>The charge (or, where it cannot be counted, the battery voltage) over the last 24 hours, with the lowest and highest value; the pale teal bars along the bottom show when and how strongly the sun was producing.</td></tr>
+<tr><td>Today so far / Yesterday</td><td>Net amp-hours (in minus out), then the amp-hours <b>in</b> to and <b>out</b> of the battery, and the solar energy in watt-hours, midnight to midnight. Yesterday is a full 24 hours; Today so far stops at the last reading, so its "out" is still missing the evening and its net looks better than it will at midnight. With the same sun, compare the two "in" figures. Where the load is not metered, out shows –; where it is estimated, ≈.</td></tr>
+<tr><td>No-sun reserve</td><td>How long the charge left would last with no sun at all: the charge left divided by what a sunless day costs, which is the average night-time drain of the last 7 days (when the panel gives nothing) times 24 hours. Lithium keeps 10 % in reserve; for gel the usable amp-hours already stop at the load cut-out.</td></tr>
+<tr><td>Night lowest</td><td>Lowest battery voltage between 18:00 and 09:00, the best quick sign of how a battery copes overnight. From 09:00 it is last night's; between midnight and 09:00 it is the night still running, marked "tonight so far".</td></tr>
+<tr><td>Highest today</td><td>Highest battery voltage today: shows whether the charger reached its charging voltage.</td></tr>
+<tr><td>Controller</td><td>Temperature of the charge controller.</td></tr>
+<tr><td>Load check</td><td>Stable only. Its load cannot be metered, so it is measured from the charger on every day the battery gets full. The row says whether the load is as usual (green dot), or higher or lower than usual (amber dot), with the typical day of the last 7 and the lowest and highest day. See <a href="#load-check">Load check</a>.</td></tr>
+<tr id="cycles"><td>Full cycles</td><td>How many full charging cycles the battery has done, counted the way battery life is rated and the way a phone counts them: all the amp-hours the battery has given out, divided by its rated capacity. One cycle is the whole rated capacity given out once, in one go or in many small parts (at Hay House, 200 Ah). The count starts when the battery went in: 10 Dec 2026 at Hay House, February 2025 at the Stable, February 2024 at the Vegetable Garden.<br><br><b>Measured and estimated.</b> The count is measured from the readings: the app's own since 10 Dec 2026, and the older ones SolarGuardian still had, which were fetched once on 28 Dec 2026 and go back to 22 Dec 2025. Time without readings (before 22 Dec 2025, and the days a site was offline) is estimated: each missing day counts as a typical day of the same month in the measured year, so the seasons are in it. This assumes the battery was used in the earlier years as in the measured one. The line under the number says how much is measured and how much is estimated; a figure with an estimated part carries a ≈. The Stable's figure is the least certain (give or take about a fifth), because its load is not metered.<br><br><b>Per year.</b> For a battery that has been in for a year, the line ends with what the last 12 months really were. For a newer battery (Hay House) it gives what the site gave out in its last 12 months, whichever battery was in, on the new battery's capacity. Without a year of readings it would be the present rate over a year.<br><br>A lithium battery is typically rated for a few thousand cycles, a gel battery for a few hundred; when the number of cycles a battery is rated for (from its label or data sheet) is entered in the site settings, the card also shows the share used. When a battery is replaced, the count is restarted from that day.</td></tr>
+</table></div>
+<p><b>Charts ›</b> on a card opens the charts for that site.</p>
+</section>
+
+<section id="alerts">
+<h2>Alert rules</h2>
+<div class="scroll"><table>
+<tr><th>Battery</th><th>Amber (Check)</th><th>Red (Act now)</th></tr>
+<tr><td>Lithium (LiFePO4)</td><td>Below 12.9 V · estimated charge below 30 % · battery too cold to charge: from 0 °C until it is back at 2 °C (<a href="#cold">why</a>)</td><td>Below 12.5 V · estimated charge below 15 %</td></tr>
+<tr><td>Gel</td><td>Below 12.0 V</td><td>Below 11.8 V (the load is about to cut out) · above 15 V in the last 2 days (too high for gel)</td></tr>
+<tr><td>Any</td><td></td><td>No readings from the site for more than 3 hours, counted up to the collector's last run (so a late collector does not turn a healthy site red)</td></tr>
+</table></div>
+<p>The same rules drive the morning report that Claude sends.</p>
+<p id="cold"><b>Too cold to charge.</b> A lithium battery must not be charged below 0 °C. The controllers of Hay House and the Stable stop by themselves at 0 °C: that limit is among their settings. They start again only when the battery is back at 2 °C. That second figure is in none of the settings; it was read from the readings: after all eight times in January 2026 that the Stable's battery had been at 0 °C or below, charging was still off at up to 1.9 °C and on again from 2.0 °C. Hay House has had no such time yet with its lithium battery and is taken to do the same. So the warning stays until 2 °C; over 0 °C it says <b>charges again at 2 °C</b>. A battery that cools down without reaching 0 °C goes on charging. The load is not affected: it goes on taking from the battery.</p>
+<p id="false-v"><b>False voltage readings.</b> The Stable's controller now and then sends a single wrong voltage sample: 0 V, or exactly 10.0 or 12.0 V, in the middle of steady readings (18 times in the year of older readings; none at the other two sites). Such a sample is left out everywhere, so it cannot turn a site red or show as the night's lowest. Left out are a reading under 5 V, and a lone reading more than 1 V under the readings just before and just after it when those two agree. A real dip lasts longer than one reading, so it stays.</p>
+</section>
+
+<section id="notify">
+<h2>Notifications</h2>
+<p>Since 3.0.0 the app can tell you by itself when something is wrong at a site, also while it is shut and the phone is locked. They are off until you switch them on, separately on each device.</p>
+<h3>Switch them on</h3>
+<ol>
+<li>On the iPhone, open the app <b>from the Home Screen</b> (Safari itself cannot do it). The device needs the GitHub token of <a href="#t-sync">Sync and backup</a>: that is how it is written down among the devices to tell.</li>
+<li>Open <b>Settings</b>, behind the gear, and tick <b>On this device</b>. The iPhone asks once whether the app may send notifications: tap <b>Allow</b>.</li>
+<li>All four kinds are on at first. Untick those you do not want on this device.</li>
+<li>Tap <b>Send a test</b> and lock the phone. The message comes in about half a minute; the tile then says whether Apple took it.</li>
+</ol>
+<h3>What is told, and when</h3>
+<div class="scroll"><table>
+<tr><th>Kind</th><th>It begins when</th><th>It is over when</th></tr>
+<tr><td>Battery low or nearly empty</td><td>The limits of the <a href="#alerts">alert rules</a>: lithium below 12.9 V or 30 %, nearly empty below 12.5 V or 15 %; gel below 12.0 V, nearly empty below 11.8 V</td><td>A whole day clear of the limit</td></tr>
+<tr><td>Too cold to charge</td><td>A lithium battery at 0 °C or below</td><td>A whole day at 2 °C or more, where the controller <a href="#cold">charges again</a></td></tr>
+<tr><td>No readings</td><td>Nothing from a site for 12 hours</td><td>Readings come again</td></tr>
+<tr><td>Unusual</td><td>A gel battery over 15 V in the last two days, or a load well away from its usual figure</td><td>Neither is so any more</td></tr>
+</table></div>
+<ul>
+<li><b>One message when it begins and one when it is in order again</b>, no reminders. Only a low battery that becomes nearly empty is told a second time. A battery that is low every night and better every noon is one case, not a new one each day.</li>
+<li><b>A second look first.</b> The collector looks every 15 minutes, and something is told only when the next look finds it too. One odd reading wakes nobody.</li>
+<li><b>The night is quiet.</b> From 22:00 to 7:00 only a nearly empty battery is told at once. The rest comes at 7:00, with the time it began and, if it has passed, the time it ended.</li>
+<li><b>"No readings" is told later than the page shows it</b>: the page turns red after 3 hours, the message comes after 12. In the year of readings up to December 2026 most gaps were short and mended themselves.</li>
+</ul>
+<h3>What they are not</h3>
+<ul>
+<li>They are a help, not an alarm system. They depend on the controller, its WiFi, SolarGuardian, GitHub and Apple, and any of these can be late or fail without a word.</li>
+<li>If the collector itself gets nothing from SolarGuardian, there is nothing to judge a site by. GitHub's e-mail "Run failed" tells you that, as before.</li>
+<li>If a bar under the top one says that <b>notifications have stopped on this device</b>, untick <b>On this device</b> and tick it again. This happens when the iPhone lets go of the app's permission, or after the passphrase was changed.</li>
+<li><b>Lock this device</b> switches them off there. A new Home Screen icon starts without them.</li>
+</ul>
+</section>
+
+<section id="charts">
+<h2>Charts</h2>
+<p>Pick a site and a period (24 hours, 3 days, 7 days or Year; the page remembers your period). For 24 hours, 3 days and 7 days each point is a 10-minute average.</p>
+<p>Every chart is read the same way:</p>
+<ul>
+<li><b>The scale</b> at the left runs over round figures, with a thin line at each.</li>
+<li><b>At the right of the title</b> stand the lowest and the highest value of the period shown. A chart with two lines has their names there instead, and its unit after the title.</li>
+<li><b>Along the foot</b>: for 24 hours the hours 18, 00, 06 and 12, with an upright line at midnight; for longer periods the days or months, each named in the middle of its stretch. Where a stretch is too narrow for its name, the name is left out; on a very narrow phone the year names every second month.</li>
+<li><b>The limits</b> the alerts go by are thin grey dashed lines with their word: <b>Check</b>, <b>Act now</b>, Too high, No charging below 0°. They are drawn when they fall inside the scale.</li>
+<li><b>A finger on a chart</b> shows an upright line at that moment and a small box over the chart with the time and the value. Slide sideways and the box goes with your finger; it stays a moment after you lift it. Moving up or down scrolls the page as usual. With a mouse the box shows while the pointer is over the chart.</li>
+</ul>
+<p>The charts are:</p>
+<ul>
+<li><b>Battery voltage</b>. Limits for lithium: 12.9 V, getting low (Check), and 12.5 V, nearly empty (Act now). For gel: 12.0 V, low (Check), 11.8 V, where the load is about to cut out (Act now), and 15.0 V, too high.</li>
+<li><b>Battery current</b>: above zero charging, below zero being used. Where the load is not metered, only charging shows. At the Stable it is what the charger delivers minus the load as measured from the charger (<a href="#stable-load">The Stable's load</a>), and its values carry a ≈.</li>
+<li><b>Solar and load</b> in watts: solar power from the panel and power used by the load. Its line is called <b>load (by day)</b> where the load is measured from the charger, day by day (the Stable), and <b>load (est.)</b> where it is an estimate.</li>
+<li><b>Estimated charge</b> (sites with a count): amp-hours counted from full, rising back to 100 % whenever the charger reaches Float. Limits for lithium: 30 % (Check) and 15 % (Act now); for gel, 100 % is what the battery can still deliver.</li>
+<li><b>Battery temperature</b> at the battery sensor. Limit for lithium: 0 °C, where the controller stops charging; it starts again at <a href="#cold">2 °C</a>.</li>
+</ul>
+<h3 id="year">Year</h3>
+<p><b>Year</b> shows the last 12 months with one point a week (weeks run Monday to Sunday; the last point is the week still running). The box over a chart says the week and its value; a week with readings on fewer than seven days says on how many. Where a chart has the lowest and the highest of each week, the box says both, as in 2.1 – 6.4 °C.</p>
+<ul>
+<li><b>Solar per day</b>: watt-hours a day taken from the panel, averaged over the week. This is what the controller took, not what the sun could have given: once the battery is full it takes only what the load needs, so this line follows the load in good weather.</li>
+<li><b>In and out per day</b>: amp-hours a day charged in and given out, averaged over the week. At the Stable, Out follows the load as measured from the charger. The line is called <b>out (est.)</b> where Out is not metered.</li>
+<li><b>Load per day</b>: amp-hours a day used by the load (at the Stable, as measured from the charger; its values then carry a ≈).</li>
+<li><b>Battery temperature</b>: the lowest and the highest of each week; for lithium, with the limit at 0 °C.</li>
+<li><b>Battery voltage</b>: the lowest and the highest of each week, with the limits of the battery that is in now. At Hay House no limits are drawn, because the old gel battery was in for most of the year. A site shows this chart once it has 8 weeks of voltage readings.</li>
+</ul>
+<p>Where the readings come from: the app's own since 10 Dec 2026, and before that the older ones SolarGuardian still had, fetched once on 28 Dec 2026 (back to 22 Dec 2025, one sample every 10 minutes). The older voltage, which SolarGuardian keeps minute by minute, was fetched the same day and is kept as the lowest, highest and average of every 10 minutes. The estimated charge is not in the year, and amounts are in amp-hours here, not watt-hours, because the older load readings are currents. A gap in a line is a week without readings (the Stable was offline from 26 Aug to 17 Sep 2026). An average is given only for a week with at least one full day of readings in all. At Hay House a dotted upright line marks the day the present battery went in (10 Dec 2026): everything to its left was with the old gel battery.</p>
+</section>
+
+<section id="days">
+<h2>Days, weeks and months</h2>
+<p>Pick a site, then <b>Days</b> (the last 30 days), <b>Weeks</b> (the last 26, Monday to Sunday) or <b>Months</b> (all of them, since the readings began). The page remembers your choice. The bar chart shows the net charge of each day, week or month: teal bars put more into the battery than came out, orange bars took more out. The lowest and highest of the period shown stand at the right of the title. Paler bars are incomplete: the week or month still running, or the first one, which started part-way through. Put a finger on a bar: that bar stays strong, the others turn paler, and a small box over it says its day, week or month and its net charge. Slide sideways and the box goes with your finger from bar to bar; it stays a moment after you lift the finger. Moving up or down scrolls the page as usual. With a mouse the box shows while the pointer is over the bars. The table below has, newest first:</p>
+<ul>
+<li><b>In Ah / Out Ah / Net Ah</b>: amp-hours into and out of the battery, and the difference (totals for a week or month).</li>
+<li><b>Charge</b> (sites with a count): the estimate at the end of the day, week or month.</li>
+<li><b>Sun Wh / Load Wh</b>: energy from the panels and used by the load. Weeks and months also show <b>Sun Wh/day</b>, the average per day, so a short or incomplete period compares fairly with a full one.</li>
+<li><b>V min / V max / Temp min</b>: lowest and highest battery voltage and lowest battery temperature in that period.</li>
+</ul>
+<p>Days run from midnight to midnight, Italian time. The period still running is shown paler, in the table as in the bars (until 2.20.0 it carried a *); "(n d)" means readings exist for only n days of that week or month. A ≈ before Out Ah or Load Wh marks a figure that is not metered. At the Stable both follow the load as measured from the charger, so the last day or two can still change a little when the battery is next full (<a href="#stable-load">The Stable's load</a>). On a phone, swipe the table sideways for more columns.</p>
+</section>
+
+<section id="tests">
+<h2>Tests: the battery test bench</h2>
+<p>The <b>Tests</b> section (Tests in the bar at the bottom of the screen) plans and records tests with the ATORCH DL24 electronic load: battery capacity, a quick internal-resistance screen, power adapters and solar panels. It was the separate Battery test bench (version 1.1.2) and works the same way, with four tabs under the top bar:</p>
+<ul>
+<li><strong>Plan a test</strong>: what you are testing, and you get the DL24 settings, the steps and how to read the result.</li>
+<li><strong>Record</strong>: the DL24 readings; the result and the verdict are worked out as you type.</li>
+<li><strong>Results</strong>: every test so far, with search, filters and sorting.</li>
+<li><strong>Tools</strong>: your cordless tools and which battery suits which tool.</li>
+</ul>
+<p>It uses the same passphrase as the status pages: a device that remembers it opens Tests straight away. The gear in the top bar opens Settings, with <a href="#t-sync">Sync and backup</a> and, under it, how many records there are, the date of the last test and whether the list is synced (green dot: synced; amber: syncing or waiting; red: not synced), with Version history, User manual and Lock this device; the arrow there leads back. In the middle of the top bar the same state is shown in short ("Synced 5 min ago", "On this device only", "Offline"). <b>↻</b> at the right end of the top bar syncs right away; a red ring around it means the records are not synced, an amber ring that they are waiting to sync. In the Home Screen app, pulling the page down from its top and letting go syncs too: the top bar says "Pull to sync", then "Release to sync". The link to this manual is on the Settings page too.</p>
+</section>
+
+<section id="t-plan">
+<h2>Tests: plan a test</h2>
+<p>Pick the test type at the top (<b>Capacity</b> for battery capacity, <b>Quick / IR</b>, <b>Adapter</b> for a power adapter, <b>Solar</b> for a solar panel), then fill in the label values.</p>
+<h3>Battery capacity</h3>
+<ul>
+<li><strong>Chemistry</strong>: flooded, AGM, gel or sealed lead-acid; LiFePO4; Li-ion (18650 cells, tool packs).</li>
+<li><strong>Nominal voltage</strong> and <strong>capacity</strong> from the label. The number of cells fills itself in (12 V lead-acid = 6, 12.8 V LiFePO4 = 4, 18 V Li-ion = 5); type over it if needed. "20 V max" tool packs are 18 V nominal.</li>
+<li><strong>Test rate</strong>: C20 is the default for lead-acid, 0.2C for lithium. Pick a faster rate or a custom current for a quicker test.</li>
+</ul>
+<p>The app shows the CC current, the cutoff voltage (1.75 V per cell for lead-acid, 2.75 V for LiFePO4, 3.0 V for Li-ion), the run time if healthy, the load power and the temperature to stop at. A red box appears if the test would exceed the DL24's 150 W, with the highest current to use instead. A yellow box explains when lead-acid will give less than its label because the rate is faster than C20; the verdict then compares with the capacity expected at that rate.</p>
+<h3>Quick screen / IR</h3>
+<p>Two short current steps (a low one for 30 s, a high one for 10 s) and a healthy internal resistance for that size and type. Use it to sort a pile of batteries before spending hours on capacity tests: a battery that drops to the cutoff within seconds is dead.</p>
+<h3>Power adapter</h3>
+<p>Rated voltage and current from the label give the current steps, the cutoff (80 % of rated voltage, so the test stops if the adapter collapses) and the voltage it must hold at rated current.</p>
+<h3>Solar panel</h3>
+<p>Pmax, Vmp, Voc and Isc from the label give a CV sweep in 0.5 V steps around Vmp. Use CV only on a source that limits its own current, never on a battery or a regulated supply. Test one panel at a time: a 200 W panel can exceed the DL24's 150 W in strong sun.</p>
+<p><strong>Start a record with these settings</strong> copies everything into a new record, ready for the readings.</p>
+</section>
+
+<section id="t-record">
+<h2>Tests: record</h2>
+<p>Fill in the date, the item (brand and label, e.g. "Brand 12V 120Ah gel"), the test type and the status: <em>Running</em> while the DL24 is still going, <em>Done</em> when it has finished.</p>
+<h3>Capacity tests: from the DL24 completion report</h3>
+<div class="tw"><table><thead><tr><th>DL24 shows</th><th>Field</th><th>Note</th></tr></thead><tbody>
+<tr><td>Cap (mAh)</td><td>Cap (mAh)</td><td>Type it as shown, e.g. 2577.</td></tr>
+<tr><td>Ene (Wh)</td><td>Ene (Wh)</td><td>Gives the average voltage under load. Decimals can be typed with a comma or a point, here and in every other figure (30,63 or 30.63).</td></tr>
+<tr><td>Tim</td><td>Tim (hh:mm:ss)</td><td>As shown, e.g. 011:27:17.</td></tr>
+<tr><td>Trigger stop</td><td>Cutoff (V)</td><td>Filled in from the plan.</td></tr>
+<tr><td>BAT RES</td><td>BAT RES shown (mΩ)</td><td>For reference only: it reads far too high at low current.</td></tr>
+</tbody></table></div>
+<p>If you stop and restart (e.g. 6 A, then 1 A), the DL24 keeps counting: enter the final totals and describe the phases in the notes.</p>
+<h3>Internal resistance</h3>
+<p>Open <em>Internal resistance (two-step)</em> and enter the two currents and the voltage read at each. IR = (V low − V high) ÷ (I high − I low), compared with a healthy value for that size and type.</p>
+<h3>Adapter and solar</h3>
+<p>One row per step: current and voltage for an adapter, set voltage and current read for a panel. <strong>+ Add step</strong> adds a row and ✕ removes one. The chart shows voltage against current (adapter, with grey dashed lines at 95 % of the rated voltage, Good, and 90 %, Marginal) or power against voltage (panel, with a peach dot at the point of most power). At its right stand the lowest and highest voltage, or the most power and at what voltage.</p>
+<h3>Buttons</h3>
+<ul>
+<li><strong>SAVE</strong> stores the record. You can save a running test and update it later.</li>
+<li><strong>New record</strong> clears the form.</li>
+<li><strong>Duplicate for a retest</strong> copies the battery and settings into a new record with the readings blank, e.g. after a repair cycle on a smart charger.</li>
+<li id="recycled"><strong>Mark as recycled</strong>: when you throw a unit away, open its record and tap this button. The record is kept, stamped <b>Recycled</b> with today's date and shown dimmed in Results. The date is the field <em>Recycled on</em> in the record: change it there if you recycled the unit on another day, and <strong>Undo recycled</strong> (or emptying the field) removes the stamp. Use this instead of Delete, so the history of the unit stays.</li>
+<li><strong>Delete</strong> (red) asks for confirmation, naming the record.</li>
+</ul>
+<p>The <strong>Verdict</strong> field is normally Automatic. Set it by hand when you know more than the numbers show (the chip then carries a ✎).</p>
+</section>
+
+<section id="t-results">
+<h2>Tests: results</h2>
+<p>The counters at the top show how many records are Good, Worn, Replace and Running / info, counting only units still in use, and how many are Recycled. The <em>Units</em> filter shows only the units in use or only the recycled ones. Search by item or note, filter by test or verdict, and click a column title to sort (click again to reverse). Click a row (on a phone, a card) to open it for editing.</p>
+<p>"% of rated" is the capacity against the expected capacity for capacity tests, the voltage held against the rated voltage for adapters, and the maximum power against Pmax for panels.</p>
+</section>
+
+<section id="t-tools">
+<h2>Tests: tools</h2>
+<p>List your tools with their voltage and typical current while the motor is working. The list starts with typical 18 V cordless tools and their usual currents (sander 4 A up to angle grinder 16 A); a backup from the old test bench brings your own list. Rename them to your models, change the currents, add or remove tools, then press <strong>SAVE TOOLS</strong>.</p>
+<p>For every finished battery test at the same voltage as a tool, the app shows the motor-on runtime and a verdict for that tool: in the record's Result, and for all packs together under <em>Which pack for which tool</em>. Packs stamped Recycled are left out of that list.</p>
+<div class="tw"><table><thead><tr><th>Check</th><th><span class="chip good">Good</span></th><th><span class="chip worn">Limited</span></th><th><span class="chip bad">Not suited</span></th></tr></thead><tbody>
+<tr><td>Voltage under the tool's load (Li-ion, per cell)</td><td>≥ 3.2 V</td><td>3.0–3.2 V: less power, cuts out near the end</td><td>under 3.0 V: cuts out</td></tr>
+<tr><td>Tool current ÷ pack Ah</td><td>≤ 8</td><td>8–12: pack runs hot</td><td>over 12</td></tr>
+<tr><td>Motor-on runtime</td><td>≥ 5 min</td><td>3–5 min</td><td>under 3 min</td></tr>
+</tbody></table></div>
+<p>The worst of the three sets the verdict. The voltage under load comes from the internal resistance: measured if you did the two-step test, otherwise estimated from the capacity result (a worn pack is assumed to have a higher resistance). Measuring it gives a firmer answer, especially for the heavy tools.</p>
+<p class="note">Runtime is motor-on time: real jobs have pauses, so a pack lasts longer on the clock. B&amp;D rates the 18 V chainsaw with a new 2.0 Ah pack at about 220 cuts of 3.5 cm, roughly 7 minutes of cutting.</p>
+</section>
+
+<section id="t-verdicts">
+<h2>Tests: verdicts</h2>
+<p>Green, amber and red always mean the same thing; grey is information only.</p>
+<div class="tw"><table><thead><tr><th>Test</th><th><span class="chip good">Good</span></th><th><span class="chip worn">Worn / Marginal</span></th><th><span class="chip bad">Replace</span></th></tr></thead><tbody>
+<tr><td>Capacity</td><td>≥ 80 % of expected</td><td>50–80 %</td><td>under 50 %</td></tr>
+<tr><td>Internal resistance</td><td>up to 1.5 × healthy</td><td>1.5–3 × healthy</td><td>over 3 × healthy, or collapses to the cutoff</td></tr>
+<tr><td>Power adapter</td><td>≥ 95 % of rated voltage at rated current</td><td>90–95 % (Marginal)</td><td>under 90 %</td></tr>
+<tr><td>Solar panel</td><td colspan="3"><span class="chip info">Info</span> No pass/fail: output depends on the light. Compare like with like.</td></tr>
+</tbody></table></div>
+<p>A capacity test with no capacity yet uses the IR verdict, if IR was measured. Running tests show <span class="chip info">Running</span> until they are marked Done.</p>
+<h3>What to do with each verdict</h3>
+<ul>
+<li><strong>Lead-acid</strong>: Good = fit for cycling; Worn = light standby only (alarm, gate, small backup); Replace = recycle (free at battery shops and the isola ecologica).</li>
+<li><strong>LiFePO4</strong>: Worn = less autonomy, check the BMS and cell balance; Replace = end of life, or a cell or BMS problem.</li>
+<li><strong>Li-ion tool packs</strong>: Good = heavy jobs; Worn = light jobs; Replace = near end of life.</li>
+</ul>
+<p class="note">Healthy internal resistance is an estimate from typical batteries of that size and type; use it to compare and sort, not as a datasheet value.</p>
+</section>
+
+<section id="t-sync">
+<h2>Tests: sync and backup</h2>
+<p>It stands in <b>Settings</b>, behind the gear in the top bar. In Tests the gear shows it at once; on Now, Charts and Days, Settings has a link <b>Sync and backup</b> that leads to it, and the arrow leads back.</p>
+<p>Records and the tools list are encrypted on the device with your passphrase key, the same key that opens the solar data, before they are stored anywhere.</p>
+<ul>
+<li><b>With a GitHub token on the device</b>, every save goes to the private <code>solar</code> repository (file <code>tests/records.enc</code>), and every device with a token shows the same list. Devices merge record by record: the newest edit of a record wins, and a record deleted on one device disappears from the others. GitHub keeps every earlier version of the file.</li>
+<li><b>Without a token</b>, records stay on that device only.</li>
+<li><b>The first time</b> on a device with no token, the list is empty: import your backup (below). The page itself never contains any records.</li>
+<li>Changes made offline, or while an earlier save is still uploading, are kept on the device and sent at the next sync. The page also syncs when you open it, when you come back to it, and every 5 minutes while it is open.</li>
+<li>Saving uses GitHub's file interface, not GitHub Actions, so it costs no Actions minutes, and a save uses only two or three of the 5,000 requests GitHub allows per hour.</li>
+</ul>
+<h3>Set up the token (once, then paste it on each device)</h3>
+<ol>
+<li>On github.com open <b>Settings › Developer settings › Fine-grained tokens › Generate new token</b> (or go to github.com/settings/personal-access-tokens/new).</li>
+<li>Name it, for example "solar tests"; choose the longest expiration offered.</li>
+<li>Repository access: <b>Only select repositories › solar</b>.</li>
+<li>Permissions › Repository: <b>Contents › Read and write</b> (the test records, and which devices get notifications) and <b>Actions › Read and write</b> (lets ↻ Get latest start the collector, and Send a test its message). Nothing else.</li>
+<li>Generate, copy, and on each device open <b>Settings › Sync and backup</b>, paste it and tap <b>SAVE TOKEN AND SYNC</b>.</li>
+</ol>
+<p><b>Remove token from this device</b> stops syncing on that device (its records stay there). When the token expires, the sync line turns red: make a new one and paste it again.</p>
+<h3>Backup files</h3>
+<ul>
+<li><b>Export CSV</b>: a spreadsheet of all records with the computed result, % and verdict (opens in Excel).</li>
+<li><b>Export backup (JSON)</b>: the full records and your tools list, to keep.</li>
+<li><b>Import backup</b>: reads a JSON backup, including one exported from the old Battery test bench. Records with the same ID are updated, new ones are added, nothing is deleted. A backup with a tools list replaces the tools list. Imported records then sync like any other change.</li>
+</ul>
+</section>
+
+<section id="privacy">
+<h2>Privacy</h2>
+<ul>
+<li>The page's address can be opened by anyone, but all they get is this page's code and this manual. Every reading, site name and figure is in one encrypted file that only your passphrase opens (AES-256, with the key derived from the passphrase by 600,000 rounds of PBKDF2).</li>
+<li>Battery test records are encrypted the same way before they leave the device; the private <code>solar</code> repository only ever holds the encrypted file.</li>
+<li>Decryption happens on your device; the passphrase is never sent anywhere. A remembered key stays in that browser's storage until you tap <b>Lock this device</b>.</li>
+<li>A device that gets <a href="#notify">notifications</a> is written down in the private repository by the address its maker gave it for messages (Apple, for the iPhone), encrypted with your passphrase key like everything else. The words of a message are encrypted for that device alone: Apple carries them and cannot read them. They show on the locked screen, though, as every notification does, unless the iPhone is set to hide them.</li>
+<li>Use a long passphrase (four or five unrelated words): it is the only thing protecting the data.</li>
+</ul>
+</section>
+
+<section id="trouble">
+<h2>If something looks wrong</h2>
+<ul>
+<li><b>Red "No readings from this site since …"</b>: that controller has not reached the cloud (WiFi or power at the site). <b>"Readings … old"</b> under the top bar: the collector itself has not run; tap ↻, and if that says the collector could not read the controllers, SolarGuardian is not answering (the morning report gives the reason). SolarGuardian missing a single run is normal and needs nothing from you: the next run, 15 minutes later, fetches the missing minutes. GitHub sends a "Run failed" e-mail only when two runs in a row get nothing. If ↻ works but the readings keep getting old, the timer has stopped: open the timer's address with <code>/status</code> at the end (solar-scheduler.2z9tcsyh8w.workers.dev/status); it says whether GitHub accepts the timer's token and when the collector last ran. "GitHub REFUSES the token" means the timer's token has expired: make a new one on GitHub, put it in the Worker's <code>GH_TOKEN</code> secret, and <b>promote</b> that version under Deployments (saving alone does not make it live).</li>
+<li><b>"The saved key no longer opens the data"</b>: the passphrase was changed. Enter the new one. Test records are encrypted with the passphrase too: before changing it, export a backup in Settings › Sync and backup and import it again afterwards. Records that the new passphrase cannot open are set aside on the device, not deleted, and come back if the old passphrase is entered again.</li>
+<li><b>"That passphrase does not open the data"</b>: check spelling and capital letters.</li>
+<li><b>"The token cannot start the collector"</b> after ↻: the GitHub token is missing the Actions permission (see <a href="#fresh">How fresh</a>). <b>"GitHub refused the token"</b>: it has expired; make a new one and paste it in Settings › Sync and backup.</li>
+<li><b>"This browser cannot open the encrypted data"</b>: update the browser (Safari 16.4 or later, or a current Chrome).</li>
+</ul>
+</section>
+
+<section id="versions">
+<h2>Version history</h2>
+<div class="scroll"><table>
+<tr><th>Version</th><th>Date</th><th>Kind</th><th>Changes</th></tr>
+<tr><td>3.1.1</td><td>1 Jan 2027</td><td>Fix</td><td>The warning that a lithium battery is too cold to charge now stays until the battery is back at <a href="#cold">2 °C</a>. The controller stops charging at 0 °C and starts again only at 2 °C, as the readings of last winter show; until now the warning went away just above 0 °C, while nothing was charged yet. Between the two the bar at the top says: charges again at 2 °C. The message that all is in order again counts its day from 2 °C too.</td></tr>
+<tr><td>3.1.0</td><td>1 Jan 2027</td><td>Feature</td><td>What needs attention stands in the middle under the top bar, in the same faded bar as the options and the sections: the name of the site as the lighter part, with its amber or red dot, and beside it what is wrong. A tap on it opens the tile of that site, from Charts, Days and Settings too. The notes that you are offline, that the readings are old or that notifications have stopped look the same.</td></tr>
+<tr><td>3.0.1</td><td>1 Jan 2027</td><td>Fix</td><td>An alert is said once at the top of Now. The amber or red box that repeated the line under the top bar is gone; the line stays, and each site still shows its own alerts in its tile. A battery too cold to charge is said once in the tile as well. A temperature just below zero showed as -0 °C; now with its decimal, as in −0.3 °C.</td></tr>
+<tr><td>3.0.0</td><td>31 Dec 2026</td><td>Major</td><td>Release 3. <a href="#notify">Notifications</a>, as in Home Sentinel: your iPhone tells you when something is wrong at a site, also while the app is shut. Switch them on in Settings on each device that should get them, and choose the kinds: a battery low or nearly empty, a lithium battery too cold to charge, no readings from a site for 12 hours, a gel battery over 15 V or a load that is not as usual. One message when it begins and one when it is in order again, no reminders. From 22:00 to 7:00 only a nearly empty battery is told at once. Send a test tries it out. Release 3 also gathers what came since release 2: the name Solar Sentinel, opening without a connection, the year view and the charge cycles, the look and the bar of Home Sentinel, Settings behind a gear, pull to refresh, the swipe from page to page, and the charts drawn as in Home Sentinel.</td></tr>
+<tr><td>2.29.0</td><td>31 Dec 2026</td><td>Feature</td><td><a href="#swipe">Swipe sideways</a> to turn the page, as in Home Sentinel: to the left the next page of the bar, to the right the one before. The page follows your finger; let go early and it comes back. On a chart a slow finger reads the values and a quick flick turns the page. The table of Days scrolls first and turns the page once it stands at its end. A test record typed and not saved yet holds the page, with a message.</td></tr>
+<tr><td>2.28.0</td><td>31 Dec 2026</td><td>Feature</td><td><a href="#charts">Charts</a> drawn as in Home Sentinel. The scale runs over round figures with a thin line at each, close to the left edge of the tile. At the right of the title stand the lowest and highest value of the period, or the names of the two lines. Days and months are named in the middle of their stretch, and the hours of 24 h as 18, 00, 06, 12. The lines are no longer filled underneath. The limits are thin grey dashed lines with their word (Check 12.9 V). The value under your finger comes in one small box over the chart and stays a moment. The small chart in an open tile on Now and the chart of a test in Tests are drawn the same way. All pages: the names stand at the same height in every tile, and the tiles are a little closer together. In Charts, Year, "Into and out of the battery" is now called In and out per day.</td></tr>
+<tr><td>2.27.1</td><td>31 Dec 2026</td><td>Fix</td><td>The settings button has a new sign: two cogs. The old one had thin spokes round a ring and looked like a sun.</td></tr>
+<tr><td>2.27.0</td><td>31 Dec 2026</td><td>Feature</td><td>Sync and backup (the GitHub token, Sync now and the backup files) has moved from Tests, Results, to Settings, behind the gear. In Tests the gear shows it at once; on the other pages Settings has a link to it. The messages that ask for a token now say Settings.</td></tr>
+<tr><td>2.26.0</td><td>31 Dec 2026</td><td>Feature</td><td>Now: the picture of each site is painted in the fade of the page itself instead of in green, yellow and blue: the level in the battery, the panel, the sun, the moon and stars, the lamp and the bolt on the charger. The level no longer turns amber or red when it is low, and OK is written in grey: colour is left for what needs a look, that is the dot beside the site, Check or Act now, and the alert line. The small sun bars in the last 24 hours have the same teal.</td></tr>
+<tr><td>2.25.3</td><td>31 Dec 2026</td><td>Fix</td><td>The app icon has the same teal ground as Home Sentinel, instead of green. A phone keeps the old icon until the app is removed from the Home Screen and added again; the passphrase and the GitHub token are then asked once more.</td></tr>
+<tr><td>2.25.2</td><td>31 Dec 2026</td><td>Fix</td><td>While new readings are fetched, the words in the top bar are short enough to be read whole: "Fetching… 0:45". The longer sentence was cut off, with its seconds, since the gear took a place in that bar. The Settings page still says it in full.</td></tr>
+<tr><td>2.25.1</td><td>31 Dec 2026</td><td>Fix</td><td>The bars of options are as wide as their words need, on a phone too, and stand in the middle: the sites, the periods and the parts of Tests. Until now they were stretched over the whole width.</td></tr>
+<tr><td>2.25.0</td><td>31 Dec 2026</td><td>Feature</td><td>The bars look like those of Home Sentinel. The bar at the bottom has a sign for each page (a sun for Now, a line for Charts, a calendar for Days, a bolt for Tests), and only the page that is open has its word beside its sign. The option bars (sites, periods, the parts of Tests) are slimmer, and the options of a period bar all have the same width. In Tests, What are you testing? is one line instead of two, with shorter words: Capacity, Quick / IR, Adapter, Solar. Charts: the scale of Battery voltage no longer shows the same figure twice (13.05 was rounded to 13.1).</td></tr>
+<tr><td>2.24.0</td><td>31 Dec 2026</td><td>Feature</td><td>Days: a finger on a bar of the chart shows its value in a small box over that bar, as on the Energy page of Home Sentinel. The touched bar stays strong and the others turn paler; the box goes with the finger from bar to bar and stays a moment after the finger lifts. With a mouse it shows while the pointer is over the bars. The box says the day, week or month and its net charge; what went in and out and the sun of that day are in the table under the chart. Until now the box stood above the chart.</td></tr>
+<tr><td>2.23.0</td><td>30 Dec 2026</td><td>Feature</td><td>The lines that stood at the end of every page (Data as of, Version history, User manual, Lock this device) have moved to a Settings page of their own, behind a gear in the top bar beside the theme button, as in Home Sentinel. The pages now end with their tiles. On Settings the gear turns into an arrow that leads back to where you were, and the bar of sections is not shown. Tests has the same gear: its Settings page holds the record count, the sync state, its version history, the manual and Lock this device.</td></tr>
+<tr><td>2.22.0</td><td>30 Dec 2026</td><td>Feature</td><td>The bar of sections is now the small see-through bar of words at the bottom centre, as in Home Sentinel, on a phone and on a wide screen alike: Now, Charts, Days, Tests, with the chosen one as a lighter pill. It replaces the bar with icons across the bottom of the phone and the bar under the top bar on a wide screen. The page stays visible through it, and the end of every page clears it. The Unlock box shows neither the bar nor the footer behind it. Opened from the Home Screen of an iPhone, the fade behind the page now settles into one colour along the bottom edge, so that no strip shows under it; after this update, close the app fully and open it again.</td></tr>
+<tr><td>2.21.0</td><td>30 Dec 2026</td><td>Feature</td><td>Look brought in line with Home Sentinel. Clean pages: a chart tile holds its title and its chart, and the grey lines under the titles and the notes under Charts and Days have moved to the manual (<a href="#charts">Charts</a>; <a href="#days">Days, weeks and months</a>); in the Days table the day, week or month still running is shown paler instead of carrying a star. Short messages at the bottom come in a dark see-through box in both looks (it was white in the dark look), as wide as the phone allows, and a long one is no longer cut; the value under your finger on a chart comes in the same dark box. The chosen section is marked in light teal, not orange. The lock screen shows nothing behind the Unlock box. On a wide screen a last chart alone in its row fills the row.</td></tr>
+<tr><td>2.20.0</td><td>29 Dec 2026</td><td>Feature</td><td>Pull down to refresh. In the Home Screen app, pull the page down from its top and let go: new readings are fetched, as with ↻; in Tests the records are synced. While you pull, the top bar says "Pull to refresh", then "Release to refresh" (in Tests "Pull to sync", "Release to sync"), and ↻ turns. In a browser the gesture stays the browser's own, which loads the page again. See <a href="#fresh">How fresh the numbers are</a>. This manual: on the narrowest phones (320 px) a long address under "If something looks wrong" made the page slide sideways; it now breaks onto two lines.</td></tr>
+<tr><td>2.19.4</td><td>29 Dec 2026</td><td>Fix</td><td>Timer (version 3): a run that GitHub accepts but never starts no longer holds up the collector. On 29 Dec 2026 GitHub left one run waiting for 38 minutes in the night (04:22 to 05:00 UTC) and another for over 25 minutes in the morning, and the timer skipped every start in between because a run seemed to be going. It now gives up a run that has waited 10 minutes without starting (or has not finished after 30) and starts a fresh one, so such a hold-up costs one 15-minute step at most.</td></tr>
+<tr><td>2.19.3</td><td>29 Dec 2026</td><td>Fix</td><td>Collector: publishing the page no longer fails the run when GitHub refuses the upload with an error of its own; it tries again, up to four times. On 29 Dec 2026 at 00:38 one such refusal ended a run and GitHub sent a “Run failed: collect” e-mail. The readings of that run were saved, and the next run, 15 minutes later, published them.</td></tr>
+<tr><td>2.19.2</td><td>28 Dec 2026</td><td>Fix</td><td>Light look, all pages: the filled buttons (Save, Start a record, Save tools, Save token and sync, Unlock) were almost black. They now take the lighter teal of the page background. The dark look is unchanged.</td></tr>
+<tr><td>2.19.1</td><td>28 Dec 2026</td><td>Fix</td><td>Light look, all pages: the colour and fade of the top bar now run behind the whole page, as they already did in the dark look, so the page keeps one background in both looks. Only the tiles change: white in Light, dark in Dark. Option bars, notes and the footer, which sit outside the tiles, look the same in both.</td></tr>
+<tr><td>2.19.0</td><td>28 Dec 2026</td><td>Feature</td><td>Stable: the load is now <a href="#stable-load">measured from the charger</a> instead of fixed at 0.154 A. Each stretch from one full battery to the next has its own figure, and the days, the charts, the year view and the full cycles are worked out with it, so a spell in which the fence draws more counts as more. The time since the last full battery takes the typical day of the last 7; stretches with holes in the readings take the usual 0.154 A. <a href="#load-check">Load check</a> now says whether the load is as usual, higher or lower. Full cycles at the Stable go from about 16 to about 18 (9.6 in the last 12 months instead of 8.9).</td></tr>
+<tr><td>2.18.0</td><td>28 Dec 2026</td><td>Feature</td><td>Stable: the load stays at the one steady figure, 0.154 A, also since the rewiring; it is no longer learned afresh over the first days. New: the <a href="#load-check">Load check</a>. On every day the battery gets full, the app works out what the charger had to deliver since the full before, per hour, and compares the last 7 days with 0.154 A. A new row on the Stable's card says whether the figure holds; when it does not, the Stable shows Check with the figure found. The written report carries the same line.</td></tr>
+<tr><td>2.17.3</td><td>28 Dec 2026</td><td>Fix</td><td>Collector: a run no longer fails when a test record is saved from the app at the same moment (both write to the same private repository). It tries the save again, up to five times. Before, such a clash ended the run and GitHub sent a “Run failed: collect” e-mail; no readings were lost, the next run picked them up.</td></tr>
+<tr><td>2.17.2</td><td>28 Dec 2026</td><td>Fix</td><td>Stable: the load no longer shows 0. The controller cannot read the energizer's pulses (its readings jump between 0 and 0.2 A), so the app goes back to a steady figure for the load, learned from what the charger delivers, with a figure of its own for the time since the rewiring (<a href="#stable-load">details</a>). This replaces what 2.17.0 and 2.17.1 said about measured readings taking over. Tests: decimals can be typed with a comma or a point in every figure (energy typed as 30,63 on an iPhone was lost), and units in the field labels keep their case (mAh, Wh, mΩ).</td></tr>
+<tr><td>2.17.1</td><td>28 Dec 2026</td><td>Fix</td><td>Stable: the load there never changed, so the time before 28 Dec 2026 is now worked out with <a href="#stable-load">one steady figure</a> (0.154 A, what the charger delivered on average) instead of an estimate that moved with the weather. Full cycles go from about 15 to about 16. After two full days of measured readings the figure is replaced by the measured load, by itself.</td></tr>
+<tr><td>2.17.0</td><td>28 Dec 2026</td><td>Feature</td><td>Stable: the fence energizer now runs through the controller, so the battery current there is measured instead of estimated (<a href="#stable-load">details</a>). The picture shows the load on the controller's output like at the other sites. The load figure is worked out from the charger's output minus the current into the battery, because the controller's own load reading misses the energizer's pulses. Days before 28 Dec 2026 keep the estimate.</td></tr>
+<tr><td>2.16.2</td><td>28 Dec 2026</td><td>Fix</td><td><a href="#false-v">False voltage readings</a> are left out: the Stable's controller now and then sends one wrong sample (0 V, or exactly 10 or 12 V), which showed as a plunge in the year's voltage chart and could have turned the site red. Nothing changes for real readings.</td></tr>
+<tr><td>2.16.1</td><td>28 Dec 2026</td><td>Fix</td><td>Charts, <a href="#year">Year</a>: the battery voltage chart now covers the whole year, from the older voltage readings fetched from SolarGuardian. Where the battery changed during the year (Hay House), its alert levels are left out, because they belong to the new battery only.</td></tr>
+<tr><td>2.16.0</td><td>28 Dec 2026</td><td>Feature</td><td>Charts: new period <a href="#year">Year</a>. One point a week for the last 12 months: solar per day, amp-hours into and out of the battery, load per day, and the lowest and highest battery temperature. It uses the app's own readings and the older ones fetched from SolarGuardian. Battery voltage joins the view once there are 8 weeks of voltage readings.</td></tr>
+<tr><td>2.15.0</td><td>28 Dec 2026</td><td>Feature</td><td><a href="#cycles">Full cycles</a> are now counted from a whole year of readings. The older readings SolarGuardian still had (back to 22 Dec 2025) were fetched, so most of the last year is measured instead of estimated. Time without readings (before 22 Dec 2025, days offline) is estimated month by month from that measured year, and the card says how much is measured and how much is estimated. The yearly figure is now the real last 12 months; at Hay House, with its new battery, it is what the site used in its last 12 months. Result: Vegetable Garden about 15 (as before), Stable about 15 (was about 13).</td></tr>
+<tr><td>2.14.1</td><td>28 Dec 2026</td><td>Fix</td><td>Full cycles: the Stable and the Vegetable Garden are now counted from when their batteries went in (February 2025 and February 2024). The time before the readings start on 10 Dec 2026 is estimated, so both figures carry a ≈.</td></tr>
+<tr><td>2.14.0</td><td>28 Dec 2026</td><td>Feature</td><td>Now: each site card has a new row, <a href="#cycles">Full cycles</a>. It counts the full charging cycles of the battery (all the amp-hours it has given out, divided by its rated capacity) from the day the battery went in, and gives the yearly rate.</td></tr>
+<tr><td>2.13.0</td><td>28 Dec 2026</td><td>Feature</td><td>Tests: <a href="#recycled">Recycled stamp</a>. When a unit is thrown away, <b>Mark as recycled</b> in its record keeps the record, stamps it "Recycled" with the date and dims it in Results. Recycled units are left out of the Good / Worn / Replace counts and of the tool matches, have their own counter and filter, and the date is in the CSV export and the backup.</td></tr>
+<tr><td>2.12.0</td><td>27 Dec 2026</td><td>Feature</td><td>Top bar: between ◐ and ↻ the status pages now say how long ago the readings were refreshed ("just now", "5 min ago", "2 hr ago") and count while new ones are fetched. Tests shows there whether the records are synced ("Synced 5 min ago", "On this device only", "Offline"). The footer keeps the full date and time.</td></tr>
+<tr><td>2.11.0</td><td>27 Dec 2026</td><td>Feature</td><td>Options are shown as one faded bar with the chosen option as a lighter pill inside it, instead of separate buttons: site and period in Charts and Days, the four sections of Tests, and "What are you testing?". They work as before.</td></tr>
+<tr><td>2.10.0</td><td>27 Dec 2026</td><td>Feature</td><td>New typeface on the status pages, Tests and this manual: Titillium Web, a free font (SIL Open Font License) with a squared, rounded look. Its files are part of the app: nothing is loaded from another site, and it works without a connection.</td></tr>
+<tr><td>2.9.1</td><td>27 Dec 2026</td><td>Fix</td><td>Footer of the status pages: the note "Collected about every 15 minutes, and whenever you tap ↻ or open the page with data older than 30 minutes." is gone. How often readings are collected is described under <a href="#fresh">How fresh the numbers are</a>.</td></tr>
+<tr><td>2.9.0</td><td>27 Dec 2026</td><td>Feature</td><td>Now, on the phone: each site card shows its name, state and picture; a tap on them opens the rest of the card (charge note, last 24 hours, the six figures, Charts), another tap closes it. The phone remembers which cards are open. On a wide screen the cards stay open.</td></tr>
+<tr><td>2.8.0</td><td>27 Dec 2026</td><td>Feature</td><td>Works without a connection: the app opens and shows the last readings this device loaded, marked "Offline", and catches up by itself when the connection is back. Tests works offline too (records are kept on the device and sync later), and so does this manual. See <a href="#offline">Without a connection</a>.</td></tr>
+<tr><td>2.7.1</td><td>27 Dec 2026</td><td>Fix</td><td>Collector: when SolarGuardian does not answer for one run (as on 27 Dec at 14:22), that run no longer counts as failed and GitHub sends no e-mail; nothing is published, and the next run fetches the missing minutes. Two such runs in a row fail as before. ↻ Get latest says when a run got nothing.</td></tr>
+<tr><td>2.7.0</td><td>27 Dec 2026</td><td>Feature</td><td>Top bar instead of a banner, on the status pages and Tests: the name is gone, the theme button (◐) is at the left end and the refresh or sync button (↻) at the right end. The space between them is kept free for more buttons. The line that names a site needing attention, or old readings, appears under the bar.</td></tr>
+<tr><td>2.6.5</td><td>27 Dec 2026</td><td>Fix</td><td>Dark look, all pages: the colour and fade of the banner now run behind the whole page, from the top down to the bottom bar, instead of a flat background; the tiles are darker panels on it. Light look unchanged.</td></tr>
+<tr><td>2.6.4</td><td>27 Dec 2026</td><td>Fix</td><td>Dark look, all pages: the background around the cards is the slate blue of the banner instead of near black, and the cards are a step lighter in the same colour.</td></tr>
+<tr><td>2.6.3</td><td>27 Dec 2026</td><td>Fix</td><td>Renamed <b>Solar Sentinel</b> (it was Solar System Monitor). The address and everything else stay the same. Bottom bar on the phone: the Tests icon is a plain lightning bolt like the other three icons, no longer a coloured symbol. An icon already on the Home Screen keeps its old label ("Solar"); the new label comes only by removing it and adding the page again, which also means entering the passphrase and the GitHub token again.</td></tr>
+<tr><td>2.6.2</td><td>27 Dec 2026</td><td>Fix</td><td>After an update, going into Tests and back to the status pages could bring back the previous version of the page for some minutes (the phone showed its stored copy): the links between the pages now carry the version, and a page that finds itself out of date reloads itself from whatever address it was opened. Cleaner banner: the title alone while all sites are OK (the line "All 3 sites OK. Lowest: …" is gone); a line appears only when a site needs attention or the readings are old. Tests banner: title and buttons only.</td></tr>
+<tr><td>2.6.1</td><td>27 Dec 2026</td><td>Fix</td><td>Banner on every page and on this manual: the label "Private · Solar sites" is gone; the title is level with the two round buttons.</td></tr>
+<tr><td>2.6.0</td><td>27 Dec 2026</td><td>Feature</td><td>Shorter banner on every page: the theme (◐) and refresh (↻) buttons are in its upper right corner. Status pages: "Data as of" and the age of the readings moved to the footer. Tests: the record count, the sync state and the User manual link moved to the footer; a red ring on ↻ says when the records are not synced, an amber one when they are waiting. Charts and Days on the phone: the three site buttons fit on one line.</td></tr>
+<tr><td>2.5.5</td><td>27 Dec 2026</td><td>Fix</td><td>Banner line on the phone: "Lowest: …" stays together and moves to the second line as a whole, so the % sign no longer stands alone.</td></tr>
+<tr><td>2.5.4</td><td>27 Dec 2026</td><td>Fix</td><td>Banner line: when all sites are OK it names the battery with the lowest charge. Before, it always named Hay House, a leftover from the first version.</td></tr>
+<tr><td>2.5.3</td><td>27 Dec 2026</td><td>Fix</td><td>Banner on the phone: the theme (◐) and refresh (↻) buttons sit side by side on the right instead of spread apart.</td></tr>
+<tr><td>2.5.2</td><td>26 Dec 2026</td><td>Fix</td><td>Tests page: all text one step larger, the same sizes as the status pages (title, headings, labels, tables, buttons). Fields are large enough that the iPhone no longer zooms in when one is tapped.</td></tr>
+<tr><td>2.5.1</td><td>26 Dec 2026</td><td>Fix</td><td>Stable picture: the lamp is drawn in the same place as at the other sites. Its line runs straight from the battery instead of from the charger, because that load is wired to the battery.</td></tr>
+<tr><td>2.5.0</td><td>26 Dec 2026</td><td>Feature</td><td>Site picture: the arrows travel along their lines in the direction of the current, at the speed of the moving dashes. With the device setting "Reduce motion" on, lines and arrows stay still.</td></tr>
+<tr><td>2.4.2</td><td>26 Dec 2026</td><td>Fix</td><td>Tests page on the phone: opened from the Home Screen, the top of the banner no longer hides under the status bar (a fault since 2.0.2); the records and sync line no longer breaks in the middle of the date. Bottom bar on the phone: the Charts icon is as large as the others.</td></tr>
+<tr><td>2.4.1</td><td>26 Dec 2026</td><td>Fix</td><td>Site picture: the word "charger" above the charger is removed.</td></tr>
+<tr><td>2.4.0</td><td>26 Dec 2026</td><td>Feature</td><td>New site pictures in a soft 3D style: framed panel, charger with a lit display, glass battery with a lit level, glowing lamp for the load. Over the panel a sun by day (glowing while it produces, pale in daylight without production) and a moon with stars at night; the label says "daylight" or "night" instead of "no sun".</td></tr>
+<tr><td>2.3.3</td><td>26 Dec 2026</td><td>Fix</td><td>Collector: when two runs were requested close together, the second one waited for the first and then failed, because it started from the older readings. It now starts from the newest ones. No readings were lost.</td></tr>
+<tr><td>2.3.2</td><td>26 Dec 2026</td><td>Fix</td><td>Renamed Solar System Monitor (it was Solar Battery Monitor). Footer of the status pages: "User manual" lines up with the other links.</td></tr>
+<tr><td>2.3.1</td><td>26 Dec 2026</td><td>Fix</td><td>Bookmark and tab icon in the browser: the sun and battery on their own, without the green square. The Home Screen icon keeps its green tile.</td></tr>
+<tr><td>2.3.0</td><td>26 Dec 2026</td><td>Feature</td><td>Today so far and Yesterday also show the amp-hours into and out of the battery under the net figure.</td></tr>
+<tr><td>2.2.2</td><td>26 Dec 2026</td><td>Fix</td><td>Readings are now collected every 15 minutes (at 7, 22, 37 and 52 minutes past each hour). The timer runs its new script, which can also report its own state at its address + /status, and is now deployed from the solar repository instead of being edited in Cloudflare.</td></tr>
+<tr><td>2.2.1</td><td>26 Dec 2026</td><td>Fix</td><td>Text corrected: the outside timer starts the collector every 30 minutes for now; 15 minutes needs the timer's script updated to version 2.</td></tr>
+<tr><td>2.2.0</td><td>26 Dec 2026</td><td>Feature</td><td>Readings every 15 minutes. A timer outside GitHub (the Cloudflare Worker solar-scheduler) starts the collector every 15 minutes; GitHub's own hourly timer, which often skips hours, stays as a backup. The collector runs on GitHub's small 1-core runner at a third of the cost, so this fits the free allowance.</td></tr>
+<tr><td>2.1.2</td><td>26 Dec 2026</td><td>Fix</td><td>Review release, fixes only. <b>Status pages:</b> a site is flagged red only when the site itself has gone quiet; readings that are old because the collector has not run give one amber "Old readings" notice instead of three red sites. Old readings carry their time instead of "now", and the lines stop moving after 3 hours. Night lowest shows the night still running before 09:00. The charge count no longer skips a 10-minute reading that arrives late (Hay House moved by less than 1 Ah). The banner names the most serious alert first. Get latest says when the collector run failed. <b>Collector:</b> a site that stays offline no longer slows down or blocks the others, and a network hiccup is retried. <b>Tests:</b> a record saved or deleted while an earlier save was still uploading is no longer lost; a remembered key that no longer fits is asked for again; records that cannot be opened are set aside, never overwritten.</td></tr>
+<tr><td>2.1.1</td><td>26 Dec 2026</td><td>Fix</td><td>Updates itself: when a newer version is published the page reloads once to it, so the home-screen app no longer shows an old cached copy.</td></tr>
+<tr><td>2.1.0</td><td>26 Dec 2026</td><td>Feature</td><td>Site picture: panel and load voltages, the load current on the load line, and arrows on the lines showing which way the current flows. Currents under 1 A with two decimals, as in the SolarGuardian app.</td></tr>
+<tr><td>2.0.5</td><td>26 Dec 2026</td><td>Feature</td><td>Tests: Copy token button, to move a device's GitHub token to another browser or the home-screen app.</td></tr>
+<tr><td>2.0.4</td><td>26 Dec 2026</td><td>Fix</td><td>If this device has no GitHub token and the readings are old, the page now says so (instead of silently showing old data).</td></tr>
+<tr><td>2.0.3</td><td>26 Dec 2026</td><td>Fix</td><td>Brighter green app icon that sits with your other apps (remove and add the home-screen icon again to see it).</td></tr>
+<tr><td>2.0.2</td><td>26 Dec 2026</td><td>Fix</td><td>Banner without the icon tile: shorter on phones, so the site cards start higher. New light green app icon.</td></tr>
+<tr><td>2.0.1</td><td>26 Dec 2026</td><td>Fix</td><td>Site picture: the panel line is straight and level with the battery line, and shows the panel current in amps.</td></tr>
+<tr><td>2.0.0</td><td>26 Dec 2026</td><td>Major</td><td>Release 2. Theme button ◐ in the banner: Automatic (follows the phone or computer), Dark or Light, remembered on each device; the status pages, Tests and the manual all follow it. Release 2 also gathers the graphic site pictures with live energy flow, Get latest, weekly and monthly summaries, the Tests section with encrypted sync, and the estimated load where it cannot be metered.</td></tr>
+<tr><td>1.7.0</td><td>26 Dec 2026</td><td>Feature</td><td>Renamed Solar Battery Monitor. Battery drawing: lighter fill colours, and the charge and voltage written straight on the battery, changing colour where they cross the fill line so they stay readable.</td></tr>
+<tr><td>1.6.1</td><td>26 Dec 2026</td><td>Fix</td><td>Clearer charger in the site picture: drawn as the controller with its display (stage, and a bolt that lights up orange while it charges) and its terminal screws.</td></tr>
+<tr><td>1.6.0</td><td>26 Dec 2026</td><td>Feature</td><td>A load wired straight to the battery (Stable) is estimated from the times the battery is full; that site gets a charge count, no-sun reserve, battery current, load figures and Out Ah, all marked as estimated. The no-sun reserve on every card now uses the night-time drain, the real cost of a day without sun.</td></tr>
+<tr><td>1.5.0</td><td>26 Dec 2026</td><td>Feature</td><td>Get latest: ↻ starts the collector on GitHub and shows readings a few minutes old about a minute later; it also runs by itself when the page opens with data older than 30 minutes. Needs the GitHub token from Tests with Actions read and write.</td></tr>
+<tr><td>1.4.0</td><td>25 Dec 2026</td><td>Feature</td><td>Graphic Now page: each site drawn as panel, charger, battery and load, with the battery filled to its charge, moving lines showing where the energy flows and the watts and amps on them; a 24-hour mini chart of the charge (or voltage) with the sun hours; six key figures below.</td></tr>
+<tr><td>1.3.0</td><td>25 Dec 2026</td><td>Feature</td><td>Renamed Solar battery status. Days section: Days, Weeks and Months, with totals per week (Monday to Sunday) and per month, solar energy per day and the charge at the end of each period; incomplete periods are marked.</td></tr>
+<tr><td>1.2.0</td><td>25 Dec 2026</td><td>Feature</td><td>New Tests section: the Battery test bench (plan a DL24 test, record, results, tools) is part of the app, with the same unlock and bottom bar. Test records are encrypted with your passphrase and synced between devices through the private solar repository when a GitHub token is added.</td></tr>
+<tr><td>1.1.0</td><td>25 Dec 2026</td><td>Feature</td><td>Every site card has the same layout: a charge headline with a bar, then the same ten figures. Vegetable Garden charge is counted like Hay House, starting again from full each time the charger reaches Float; Stable shows whether its charger reached Float. Charge counts never go above full.</td></tr>
+<tr><td>1.0.1</td><td>25 Dec 2026</td><td>Fix</td><td>Site cards line up with each other; shorter battery labels; units stay on the same line as their numbers; sites without a charge estimate show today's highest voltage; where the load is not metered, the card shows the charging current.</td></tr>
+<tr><td>1.0.0</td><td>25 Dec 2026</td><td>Major</td><td>First release: status of each site, charts for the last 7 days, a daily table for 30 days, encrypted data, automatic refresh every 5 minutes.</td></tr>
+</table></div>
+</section>
+</main>
+<script>/* the copy kept on the device for use without a connection (sw.js) */if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+</body>
+</html>

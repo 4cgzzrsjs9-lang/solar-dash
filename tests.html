@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/*theme*/(function(){var t;try{t=localStorage.getItem('solar.theme')}catch(e){}var m=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):{matches:false};function a(){var d=t==='dark'||(t!=='light'&&m.matches);document.documentElement.setAttribute('data-theme',d?'dark':'light')}a();try{m.addEventListener('change',function(){if(t!=='dark'&&t!=='light')a()})}catch(e){}window.solarTheme={get:function(){return t==='dark'||t==='light'?t:'auto'},set:function(v){t=v;try{if(v==='dark'||v==='light')localStorage.setItem('solar.theme',v);else localStorage.removeItem('solar.theme')}catch(e){}a()}}})();</script>
+<script>/*app*/try{if(navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))document.documentElement.classList.add('app')}catch(e){}</script>
+<script>/*full*/try{(function(){if(navigator.standalone!==true)return;var d=document.documentElement,s=screen;function f(){var a=Math.max(s.width,s.height),b=Math.min(s.width,s.height);if(b>480)return;d.style.setProperty('--full',(matchMedia('(orientation: portrait)').matches?a:b)+'px')}f();addEventListener('resize',f);addEventListener('orientationchange',f)})()}catch(e){}</script>
+<script>/*turn*/try{if(sessionStorage.getItem('solar.turn'))document.documentElement.classList.add('turning')}catch(e){}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Battery tests · Solar Sentinel</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1d2a33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Solar Sentinel">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.png?v=4">
+<link rel="icon" href="favicon.png?v=4" type="image/png" sizes="96x96">
+<link rel="icon" href="favicon.svg?v=4" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest?v=4">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.45}
+:root,.panel,.modal,.busy .box{--warn-ink:#8a5a00;--good-bg:#e3f4ea;--warn-bg:#fff1d2;--bad-bg:#fde4e1;--info-bg:#eef1f2;--r:10px}
+:root[data-theme=dark],:root[data-theme=dark] .panel,:root[data-theme=dark] .modal,:root[data-theme=dark] .busy .box,body{--warn-ink:#ffd666;--good-bg:rgba(111,211,154,.14);--warn-bg:rgba(255,214,102,.13);--bad-bg:rgba(255,138,128,.14);--info-bg:#1f2a32}
+.band-in{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:26px clamp(16px,4vw,40px) 22px}
+.band .eyebrow{font-size:11px;text-transform:uppercase}
+.band h1{font-size:28px;margin:4px 0 6px;line-height:1.15}
+.band .lede{margin:0;font-size:14px;max-width:640px}
+.band .asof{text-align:right;font-size:12px;display:flex;flex-direction:column;gap:2px;min-width:150px}
+.band .asof strong{font-size:22px;line-height:1.2}
+.idx{position:sticky;top:0;z-index:30}
+.idx-in{display:flex;gap:2px;padding:0 clamp(8px,3vw,32px);overflow-x:auto;align-items:stretch}
+.idx a{cursor:pointer;white-space:nowrap;text-decoration:none;font-size:14px;user-select:none}
+.idx .sp{flex:1}
+main.wrap{max-width:1180px;margin:0 auto;padding:18px clamp(12px,3vw,28px) 30px}
+section.tab{display:none}
+section.tab.on{display:block}
+.panel{background:var(--surface);border-radius:var(--r);padding:16px 18px;margin-bottom:16px}
+.panel h2{font-size:16px;font-weight:600;margin:0 0 12px}
+.panel h3{font-size:13px;font-weight:600;margin:14px 0 8px;color:var(--ink-2)}
+.sub{color:var(--muted);font-size:13px;margin:-6px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px 16px}
+label.f{display:flex;flex-direction:column;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);gap:4px;font-weight:500}
+label.f small{text-transform:none;letter-spacing:0;font-size:11px}
+label.f .u{text-transform:none;letter-spacing:0}
+input.badnum{border-color:var(--bad-ink,#b3261e)!important}
+input,select,textarea{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line-2);border-radius:8px;background-color:var(--surface);color:var(--ink);width:100%;margin:0;-webkit-appearance:none;appearance:none}
+input,select{height:42px;line-height:1.2}
+select{padding-right:32px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2366717a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:12px 8px}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=date]{display:flex;align-items:center}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+input[type=file]{height:auto}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--focus);outline-offset:0;border-color:transparent}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{font:inherit;font-size:14px;padding:8px 14px;border-radius:20px;border:1px solid var(--seg);background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+
+.btn{font:inherit;font-size:14px;font-weight:600;letter-spacing:.03em;padding:9px 18px;border-radius:20px;border:1px solid var(--btn);background:var(--btn);color:var(--btn-ink);cursor:pointer;min-height:40px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line-2)}
+.btn.danger{background:transparent;border-color:var(--bad-ink);color:var(--bad-ink)}
+.btn.small{padding:5px 12px;min-height:32px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--surface-2);border-radius:8px;padding:10px 12px}
+.kpi .lab{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .val{font-size:22px;line-height:1.25;margin-top:2px}
+.kpi .val small{font-size:13px;color:var(--muted)}
+.kpi .hint{font-size:12px;color:var(--muted)}
+ol.steps{margin:0;padding-left:20px}
+ol.steps li{margin:4px 0}
+.note{font-size:13px;color:var(--muted)}
+.warn{background:var(--warn-bg);color:var(--warn-ink);border-radius:8px;padding:8px 12px;margin:10px 0 0;font-size:13px}
+.alert{background:var(--bad-bg);color:var(--bad-ink);border-radius:8px;padding:8px 12px;margin:10px 0 0;font-size:13px}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:12px;white-space:nowrap}
+.chip.good{background:var(--good-bg);color:var(--good-ink)}
+.chip.worn{background:var(--warn-bg);color:var(--warn-ink)}
+.chip.bad{background:var(--bad-bg);color:var(--bad-ink)}
+.chip.info{background:var(--info-bg);color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11px;text-transform:uppercase;text-align:left;padding:8px 10px;white-space:nowrap}
+th.sort{cursor:pointer;user-select:none}
+td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--hover)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.bands td{cursor:default}
+.bands tr:hover td{background:none}
+.rows td{padding:4px 6px;border:0}
+.rows input{height:38px;font-size:14px}
+.rows tr{cursor:default}
+.rows tr:hover td{background:none}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px}
+.filters label.f{min-width:150px;flex:1}
+.cards{display:none}
+.card{background:var(--surface-2);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.card .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.card .name{font-weight:600}
+.card .meta{font-size:12px;color:var(--muted)}
+.card .res{margin-top:4px}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--ink-2)}
+.verdict{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.verdict .msg{font-size:14px}
+.ch-cap{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px;margin:14px 0 0;max-width:640px}.ch-cap i{display:inline-block;width:8px;height:8px;border-radius:4px;background:var(--peach);margin-right:6px}
+svg.chart{display:block;max-width:100%;overflow:visible}
+svg.chart text{fill:var(--muted);font-size:11px;font-family:inherit}
+svg.chart .ax{stroke:var(--axis);stroke-width:1}
+svg.chart .gr{stroke:var(--line);stroke-width:1}
+svg.chart .ln{fill:none;stroke:var(--ocean);stroke-width:1.7;stroke-linejoin:round}
+svg.chart .pt{fill:var(--ocean)}
+svg.chart .lim{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}svg.chart .lim-t{paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
+svg.chart .mpp{fill:var(--peach)}
+
+.foot{max-width:1180px;margin:0 auto;padding:0 clamp(12px,3vw,28px) 30px;display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;flex-wrap:wrap}
+.linkbtn{font:inherit;font-size:12px;background:none;border:0;color:var(--ocean);cursor:pointer;padding:0;text-decoration:underline}
+
+.scrim{position:fixed;inset:0;background:rgba(10,15,18,.45);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+.scrim.on{display:flex}
+.modal{background:var(--surface);border-radius:12px;max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.modal h2{margin:0 0 10px;font-size:17px}
+.busy{position:fixed;inset:0;z-index:80;background:rgba(10,15,18,.25);display:none;align-items:center;justify-content:center}
+.busy.on{display:flex}
+.busy .box{background:var(--surface);border-radius:12px;padding:16px 22px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.wheel{width:26px;height:26px;border-radius:50%;border:3px solid var(--line-2);border-top-color:var(--ocean);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(24,36,44,.92);color:#fff;border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:10px 16px;border-radius:10px;font-size:14px;width:max-content;max-width:min(92vw,520px);overflow-wrap:anywhere;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:90;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.bnav{display:none}
+.tl td:first-child{width:50%}
+.fit{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.fit td{cursor:default;padding:6px 8px}
+.fit tr:hover td{background:none}
+.fit .why{color:var(--muted);font-size:12px}
+.pack{margin-bottom:16px}
+.pack h3{margin:0 0 2px}
+.fit td.num{white-space:nowrap}
+@media (max-width:700px){.tl thead{display:none}.tl tr{display:grid;grid-template-columns:1fr 1fr auto;gap:4px 8px;padding:8px 0;border-bottom:1px solid var(--line)}.tl td{padding:0}.tl td:first-child{grid-column:1/-1;width:auto}.tl td[data-l]::before{content:attr(data-l);display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}.tl td:last-child{align-self:end}.fit .why{display:block}}
+.hide{display:none!important}
+@media (max-width:760px){.band-in{flex-direction:column;align-items:flex-start;gap:6px}.band .asof{flex-direction:row;align-items:baseline;gap:6px;text-align:left}.band .asof strong{font-size:16px}}
+@media (max-width:700px){
+  .idx{display:none}
+  .band h1{font-size:24px}
+  .band .asof{min-width:0}
+  main.wrap{padding-bottom:90px}
+  .foot{padding-bottom:90px}
+  .panel{padding:14px}
+  .grid{grid-template-columns:1fr 1fr}
+  label.f.wide{grid-column:1/-1}
+  .tbl{display:none}
+  .cards{display:block}
+  .kpi .val{font-size:19px}
+  .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bar);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .bnav button{flex:1;background:none;border:0;color:rgba(255,255,255,.8);font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-top:3px solid transparent;cursor:pointer}
+  .bnav button b{font-size:18px;font-weight:400;line-height:1}
+  .bnav button.on{color:#fff;border-top-color:var(--peach);background:rgba(255,255,255,.12)}
+}
+/*one ground*/.panel,.modal,.busy .box{color:var(--ink)}
+</style>
+<style id="home-skin">
+:root,.panel,.modal,.busy .box{color-scheme:light;
+--bg:#f3f4f1;--surface:#fff;--surface-2:#f0f1ee;--ink:#1d2a33;--ink-2:#3d4a53;--muted:#66717a;--line:#e6e7e3;--line-2:#d2d5d0;
+--focus:#2a7d87;--hover:rgba(29,42,51,.05);--ocean:#2a7d87;--peach:#d9894f;--grid:#e9eae6;--axis:#c9ccc7;
+--good-ink:#1f6b45;--bad-ink:#b3261e;--btn:#2a5f68;--btn-ink:#fff;--seg:#1d2a33;--r:10px;
+--bar:linear-gradient(100deg,#1d2a33 0%,#24414b 55%,#2a5f68 100%)}
+:root[data-theme=dark],:root[data-theme=dark] .panel,:root[data-theme=dark] .modal,:root[data-theme=dark] .busy .box,body{color-scheme:dark;
+--bg:#1d2a33;--surface:#161f25;--surface-2:#1f2a32;--ink:#e7ebee;--ink-2:#c5ccd1;--muted:#9aa7b0;--line:#27333b;--line-2:#374650;
+--focus:#6cc3cc;--hover:rgba(255,255,255,.05);--ocean:#5fb6bf;--grid:#222d35;--axis:#374650;
+--good-ink:#6fd39a;--bad-ink:#ff8a80;--btn:#2a7d87;--btn-ink:#fff;--seg:#9fd6dc}
+body{background:var(--bg)!important;color:var(--ink)!important}
+.band{background:var(--bar);color:#fff}
+.band-in{position:relative;padding-left:calc(clamp(16px,4vw,40px) + 74px)}
+.band .tile{position:absolute;left:clamp(16px,4vw,40px);top:26px;width:56px;height:56px;border-radius:12px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center}
+.band .eyebrow{color:rgba(255,255,255,.7);font-weight:600;letter-spacing:.14em}
+.band h1{color:#fff;font-weight:600}.band h1 span{font-weight:300}
+.band .lede{color:rgba(255,255,255,.82)}
+.band .asof{color:rgba(255,255,255,.75)}.band .asof strong{color:#fff}
+@media (max-width:760px){.band-in{padding-left:clamp(16px,4vw,40px);padding-top:96px}}
+.idx{background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.idx a{color:var(--ink-2);font-weight:500;border-bottom:3px solid transparent;padding:10px 14px 7px}
+.idx a:hover{color:var(--ink);background:var(--hover)}
+.idx a.on{color:var(--ink);border-bottom-color:var(--peach)}
+.panel,.kpi{border:0}
+.panel{box-shadow:0 1px 3px rgba(0,0,0,.07)}
+th{background:var(--surface-2);font-weight:500;color:var(--muted);letter-spacing:.08em}
+
+/* banner and bar content line up with the page column */
+.band-in{max-width:1180px;margin:0 auto;padding-left:calc(clamp(12px,3vw,28px) + 74px);padding-right:clamp(12px,3vw,28px)}
+.band .tile{left:clamp(12px,3vw,28px)}
+.idx-in{max-width:1180px;margin:0 auto;padding:0 clamp(12px,3vw,28px)}
+.idx-in a:first-of-type{margin-left:-14px}
+@media (max-width:760px){.band-in{padding-left:clamp(12px,3vw,28px)}}
+/* app navigation: same bar as Now / Charts / Days */
+/* Since 2.22.0 the small see-through bar of words at the bottom centre, on every width, as on the status pages and in
+   Home Sentinel (the owner's choice of two, 30 Dec 2026). Not shown behind the Unlock box. */
+.appnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;max-width:calc(100vw - 24px)}
+.appnav-in{display:inline-flex;gap:2px;padding:3px;border-radius:23px;background:rgba(24,36,44,.5);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);border:1px solid rgba(255,255,255,.16);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.appnav a{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:38px;padding:0 8.5px;border-radius:20px;font-size:14px;font-weight:500;white-space:nowrap;text-decoration:none;color:rgba(255,255,255,.92);text-shadow:0 1px 2px rgba(0,0,0,.45);transition:background .15s;-webkit-tap-highlight-color:transparent}
+.appnav a.on{background:rgba(255,255,255,.28);color:#fff;padding:0 14px 0 12px}
+.appnav a svg{display:block;width:22px;height:22px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.appnav a:not(.on) span{display:none}
+@media (min-width:700px){.appnav a{padding:0 14px}.appnav a.on{padding:0 18px 0 16px}}
+body:has(#lockScrim.on) .appnav{visibility:hidden}
+main.wrap{padding-bottom:90px}.foot{padding-bottom:90px}   /* the end of the page clears the bar, on every width */
+/* Options are one faded bar with the chosen option as a lighter pill inside it, as on the status pages:
+   the four sections under the top bar, and "What are you testing?". One line each, 38 px high, letters of 14 px (2.25.0),
+   as Home Sentinel's newest bars. */
+:root,.panel,.modal,.busy .box{--track:rgba(29,42,51,.09);--thumb:#fff;--thumb-sh:0 1px 3px rgba(0,0,0,.18)}
+:root[data-theme=dark],:root[data-theme=dark] .panel,:root[data-theme=dark] .modal,:root[data-theme=dark] .busy .box,body{--track:rgba(255,255,255,.10);--thumb:rgba(255,255,255,.24);--thumb-sh:none}
+.subnav{display:inline-flex;max-width:100%;gap:2px;padding:3px;border-radius:23px;background:var(--track);margin:0 0 14px}
+.subnav button{min-height:32px;padding:0 14px;border-radius:20px;border:0;background:transparent;color:var(--ink-2);cursor:pointer;font:inherit;font-size:14px;font-weight:500;white-space:nowrap;transition:background .15s,color .15s}
+.subnav button.on{background:var(--thumb);color:var(--ink);box-shadow:var(--thumb-sh)}
+.seg{display:inline-grid;grid-auto-flow:column;max-width:100%;gap:2px;padding:3px;border-radius:23px;background:var(--track)}
+.seg button{min-height:32px;padding:0 14px;border-radius:20px;border:0;background:transparent;color:var(--ink-2);font-weight:500;white-space:nowrap;transition:background .15s,color .15s}
+.seg button[aria-pressed="true"]{background:var(--thumb);border:0;color:var(--ink);box-shadow:var(--thumb-sh)}
+@media (max-width:700px){
+ .subnav{display:flex;width:max-content;margin:0 auto 14px}.subnav button{flex:none;padding:0 clamp(8px,calc((100vw - 216px)/8),14px)}   /* as wide as the words need, in the middle (2.25.1) */
+ .seg{display:inline-flex}.seg button{flex:none;padding:0 clamp(7px,calc((100vw - 256px)/8),14px)}
+}
+.syncline{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.syncline .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5);display:inline-block}
+.syncline .dot.ok{background:#6fd39a}.syncline .dot.err{background:#ff8a80}.syncline .dot.run{background:#f0b35a}
+.round{width:36px;height:36px;border-radius:18px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;font-size:16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px}
+.syncbox{display:grid;gap:10px;margin-top:12px}
+.syncbox .st{font-size:14px}
+.unlock .err{color:var(--bad-ink);font-size:14px;min-height:20px;margin:6px 0}
+.unlock .chk{display:flex;align-items:center;gap:10px;margin:10px 0;min-height:40px;color:var(--ink-2);font-size:14px}
+.unlock .chk input{width:20px;height:20px;accent-color:var(--ocean)}
+@media (max-width:700px){
+ .syncline{justify-content:flex-start}
+}
+.band-in{padding-left:clamp(12px,3vw,28px)!important}
+/* as a Home Screen app the page runs under the phone's status bar: keep the banner text below it */
+.band{padding-top:env(safe-area-inset-top,0px)}
+/* Top bar, as on the status pages: no name, the theme button at the left end and the sync button at the right end;
+   the space between them is free for more buttons later.
+   A ring on the sync button says when the records are not synced (red) or still waiting (amber). */
+.band-in{display:block!important;padding-top:12px!important;padding-bottom:12px!important}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
+/* between the two top buttons: whether the records are synced, and how long ago */
+.when{flex:1;min-width:0;text-align:center;color:rgba(255,255,255,.86);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.band .round{flex:none}
+#syncBtn[data-s=err]{border-color:#ff8a80;box-shadow:0 0 0 2px #ff8a80}
+#syncBtn[data-s=wait]{border-color:#f0b35a;box-shadow:0 0 0 2px #f0b35a}
+/* type scale: the same sizes as the status pages (this page came from the older test bench, one step smaller).
+   Fields are 16px so that the iPhone does not zoom in when one is tapped. */
+/* Titillium Web (SIL Open Font License 1.1, see fonts/OFL.txt). The files are part of the app: nothing is loaded from another site, and they work offline. */
+@font-face{font-family:"Titillium Web";font-weight:300;font-style:normal;font-display:swap;src:url(fonts/titillium-web-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:"Titillium Web";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/titillium-web-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Titillium Web";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/titillium-web-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Titillium Web";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/titillium-web-latin-700-normal.woff2) format("woff2")}
+body{font-size:15px;line-height:1.5;font-family:"Titillium Web",-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif}
+.band .eyebrow{font-size:12px}
+.band .lede{font-size:16px}
+.round{width:40px;height:40px;border-radius:20px;font-size:18px}
+.panel{padding:18px 16px 16px;margin-bottom:12px}   /* the title stands as high as in the tiles of the status pages (2.28.0) */
+.panel h2{font-size:17px}.panel h3{font-size:14px}.modal h2{font-size:18px}
+/* sideways is the swipe from page to page (2.29.0) */
+body{overflow-x:clip;touch-action:pan-y pinch-zoom}.zoomed body{touch-action:auto}.turning main{visibility:hidden}main.wrap{overflow-x:clip}
+label.f,label.f small,.kpi .lab,th,.tl td[data-l]::before{font-size:12px}
+.kpi .hint,.card .meta,.fit .why,.foot,.linkbtn{font-size:13px}
+.note,.sub,.alert,.warn,summary,.toast,table,.fit,.btn.small,.kpi .val small{font-size:14px}
+.btn,.verdict .msg{font-size:15px}.seg button,.subnav button{font-size:14px}
+input,select,textarea,.rows input{font-size:16px}
+/* Since 2.23.0 these lines stand on the Settings page only, behind the gear in the top bar, as on the status pages and
+   in Home Sentinel: the record count and the sync state, then version history, user manual, lock and the note. The gear
+   turns into an arrow back there; the sections and the bar of sections are not shown meanwhile (body.set). */
+.foot{display:none;justify-content:flex-start;align-items:center;gap:6px 18px;padding-top:18px}
+body.set .foot{display:flex}body.set main.wrap,body.set .appnav{display:none}
+.setpage{display:none;max-width:1180px;margin:0 auto;padding:18px clamp(12px,3vw,28px) 0}body.set .setpage{display:block}.setpage .panel{margin-bottom:0}   /* Sync and backup, over the lines (2.27.0) */
+.side{flex:none;display:flex;gap:8px;min-width:88px}.side.r{justify-content:flex-end}   /* both ends as wide as two buttons, so the words between them are in the middle of the screen */
+.round svg{display:block}
+@media (max-width:359px){.when{font-size:14px}.band .round{width:36px;height:36px}.side{gap:6px;min-width:78px}.topbar{gap:8px}}
+.fstat{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;padding:4px 0 4px}
+.fstat strong{color:var(--ink);font-weight:600}
+.foot .syncline{justify-content:flex-start;min-width:0}.foot .syncline .dot{flex:none;background:var(--muted)}
+.foot .syncline .dot.ok{background:#3aa66b}.foot .syncline .dot.err{background:#d9534a}.foot .syncline .dot.run{background:#d99a2b}
+.foot .linkbtn{color:var(--muted);min-height:44px;padding:10px 0;display:inline-flex;align-items:center;text-underline-offset:3px}
+/* Recycled: a neutral rubber-stamp mark (not red or green: it is information, not a verdict); the record is dimmed */
+.stamp{display:inline-block;padding:1px 7px;border:1.5px solid currentColor;border-radius:4px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;transform:rotate(-3deg);vertical-align:middle}
+.tags{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+tr.gone td:not(:last-child),.card.gone .name,.card.gone .meta,.card.gone .res{opacity:.55}
+#rStamp{margin:-4px 0 10px}#rStamp:empty{display:none}#rStamp .stamp{font-size:13px;padding:2px 9px}
+/* One ground: the banner's colour and fade run behind the whole page in both themes (one fixed layer, so it stays
+   put while the page scrolls); the banner is see-through on it. Only the tiles follow the theme: light tiles in the
+   light theme, darker panels in the dark one. Everything outside a tile uses the dark set of colours (see
+   one_ground in tools/theme.py). */
+html{background:#1d2a33}
+:root body{background:transparent!important}
+:root body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(to bottom,rgba(42,95,104,0) 62%,#2a5f68 100%),var(--bar);pointer-events:none}
+:root .band{background:transparent}
+:root .foot,:root .foot .linkbtn{color:var(--ink-2)}
+/* The ground ends in one plain colour along the bottom edge, and in a Home Screen app html has that colour and every
+   page is at least as tall as the screen: see the status page (2.22.0). While a box dims the page, html takes the
+   dimmed colour: #1c3b41 is #2a5f68 under the box layer's rgba(10,15,18,.45), #224b53 under the busy layer's .25,
+   #173035 under both. */
+html.app{background:#2a5f68}
+html.app body{min-height:var(--full,0px)}
+html.app:has(.scrim.on){background:#1c3b41}
+html.app:has(.busy.on){background:#224b53}
+html.app:has(.scrim.on):has(.busy.on){background:#173035}
+@media (display-mode:standalone){html{background:#2a5f68}html:has(.scrim.on){background:#1c3b41}html:has(.busy.on){background:#224b53}html:has(.scrim.on):has(.busy.on){background:#173035}}
+</style>
+</head>
+<body>
+<header class="band"><div class="band-in"><div>
+  <h1 class="vh">Battery tests</h1>
+</div><div class="topbar"><span class="side"><button class="round" id="themeBtn" title="Theme" aria-label="Theme">◐</button><button class="round" id="gearBtn" title="Settings" aria-label="Settings"></button></span><span class="when" id="syncTop" title="Whether the records are synced with GitHub"></span><span class="side r"><button class="round" id="syncBtn" title="Sync now" aria-label="Sync now">↻</button></span></div></div></header>
+<nav class="appnav" aria-label="Sections"><div class="appnav-in">
+  <a href="./?v=3.1.1#now" title="Now" aria-label="Now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.3a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4z"/><path d="M12 3v2.1M12 18.9V21M3 12h2.1M18.9 12H21M5.65 5.65l1.5 1.5M16.85 16.85l1.5 1.5M18.35 5.65l-1.5 1.5M7.15 16.85l-1.5 1.5"/></svg><span>Now</span></a>
+  <a href="./?v=3.1.1#charts" title="Charts" aria-label="Charts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 17.6 8.6 10.4l4.3 3.9 4.6-7.7 3.1 4.3"/></svg><span>Charts</span></a>
+  <a href="./?v=3.1.1#days" title="Days" aria-label="Days"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 6.4h14.4v13.2H4.8z"/><path d="M4.8 10.6h14.4"/><path d="M8.6 4v4.2M15.4 4v4.2"/></svg><span>Days</span></a>
+  <a href="tests.html?v=3.1.1" class="on" title="Tests" aria-label="Tests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 3 5.6 13.4h5.2L9.9 21l8.3-11h-5.6z"/></svg><span>Tests</span></a>
+</div></nav>
+
+<main class="wrap">
+<div class="subnav" role="group" aria-label="Tests">
+  <button data-go="plan" class="on">Plan a test</button><button data-go="record">Record</button><button data-go="results">Results</button><button data-go="tools">Tools</button>
+</div>
+
+<!-- PLAN -->
+<section class="tab on" id="tab-plan">
+  <div class="panel">
+    <h2>What are you testing?</h2>
+    <div class="seg" id="pType">
+      <button data-v="capacity" aria-pressed="true" title="Battery capacity" aria-label="Battery capacity">Capacity</button>
+      <button data-v="ir" aria-pressed="false" title="Quick screen / IR" aria-label="Quick screen / IR">Quick / IR</button>
+      <button data-v="adapter" aria-pressed="false" title="Power adapter" aria-label="Power adapter">Adapter</button>
+      <button data-v="solar" aria-pressed="false" title="Solar panel" aria-label="Solar panel">Solar</button>
+    </div>
+  </div>
+  <div class="panel">
+    <h2 id="pInTitle">Battery</h2>
+    <div class="grid" id="pBatt">
+      <label class="f wide">Chemistry<select id="pChem"></select></label>
+      <label class="f"><span>Nominal voltage <span class="u">(V)</span></span><input id="pV" type="text" inputmode="decimal" data-n="1" autocomplete="off" value="12"></label>
+      <label class="f"><span>Capacity <span class="u">(Ah)</span></span><input id="pAh" type="text" inputmode="decimal" data-n="1" autocomplete="off" value="100"></label>
+      <label class="f">Cells in series<input id="pCells" type="number" inputmode="numeric" min="1" step="1"></label>
+      <label class="f" id="pRateL">Test rate<select id="pRate"></select></label>
+      <label class="f hide" id="pCustL">Custom current (A)<input id="pCust" type="text" inputmode="decimal" data-n="1" autocomplete="off" value="1"></label>
+    </div>
+    <div class="grid hide" id="pAd">
+      <label class="f"><span>Rated voltage <span class="u">(V)</span></span><input id="pAdV" type="text" inputmode="decimal" data-n="1" autocomplete="off" value="5"></label>
+      <label class="f"><span>Rated current <span class="u">(A)</span></span><input id="pAdA" type="text" inputmode="decimal" data-n="1" autocomplete="off" value="1.5"></label>
+    </div>
+    <div class="grid hide" id="pSol">
+      <label class="f"><span>Rated power Pmax <span class="u">(W)</span></span><input id="pSP" type="text" inputmode="decimal" data-n="1" autocomplete="off" value="200"></label>
+      <label class="f"><span>Vmp <span class="u">(V)</span></span><input id="pSVmp" type="text" inputmode="decimal" data-n="1" autocomplete="off" value="17.6"></label>
+      <label class="f"><span>Voc <span class="u">(V)</span></span><input id="pSVoc" type="text" inputmode="decimal" data-n="1" autocomplete="off" value="21.3"></label>
+      <label class="f"><span>Isc <span class="u">(A)</span></span><input id="pSIsc" type="text" inputmode="decimal" data-n="1" autocomplete="off" value="12.13"></label>
+    </div>
+    <p class="note" id="pCellNote"></p>
+  </div>
+  <div class="panel">
+    <h2>DL24 settings</h2>
+    <div class="kpis" id="pOut"></div>
+    <div id="pWarn"></div>
+  </div>
+  <div class="panel">
+    <h2>Steps</h2>
+    <ol class="steps" id="pSteps"></ol>
+  </div>
+  <div class="panel">
+    <h2>How to read the result</h2>
+    <table class="bands"><tbody id="pBands"></tbody></table>
+    <div class="actions" style="margin-top:14px"><button class="btn" id="pToRec">Start a record with these settings →</button></div>
+  </div>
+</section>
+
+<!-- RECORD -->
+<section class="tab" id="tab-record">
+  <div class="panel">
+    <h2 id="rTitle">New record</h2><div id="rStamp"></div>
+    <div class="grid">
+      <label class="f">Date<input id="rDate" type="date"></label>
+      <label class="f" style="grid-column:span 2">Item (brand, label, name)<input id="rItem" placeholder="e.g. Brand 12V 120Ah gel"></label>
+      <label class="f">Test<select id="rType">
+        <option value="capacity">Battery capacity</option><option value="ir">Quick screen / IR</option>
+        <option value="adapter">Power adapter</option><option value="solar">Solar panel</option></select></label>
+      <label class="f">Status<select id="rStatus"><option value="done">Done</option><option value="running">Running</option></select></label>
+      <label class="f"><span>Recycled on <span class="u">(empty while in use)</span></span><input id="rRecycled" type="date"></label>
+    </div>
+    <div id="rBattBox">
+      <h3>Battery</h3>
+      <div class="grid">
+        <label class="f wide">Chemistry<select id="rChem"></select></label>
+        <label class="f"><span>Nominal voltage <span class="u">(V)</span></span><input id="rV" type="text" inputmode="decimal" data-n="1" autocomplete="off"></label>
+        <label class="f"><span>Rated capacity <span class="u">(Ah)</span></span><input id="rAh" type="text" inputmode="decimal" data-n="1" autocomplete="off"></label>
+        <label class="f">Cells in series<input id="rCells" type="number" inputmode="numeric" step="1" min="1"></label>
+      </div>
+    </div>
+    <div id="rCapBox">
+      <h3>DL24 settings and result</h3>
+      <div class="grid">
+        <label class="f"><span>Current <span class="u">(A)</span></span><input id="rI" type="text" inputmode="decimal" data-n="1" autocomplete="off"></label>
+        <label class="f"><span>Cutoff <span class="u">(V)</span></span><input id="rCut" type="text" inputmode="decimal" data-n="1" autocomplete="off"></label>
+        <label class="f"><span>Cap <span class="u">(mAh)</span></span><input id="rCap" type="text" inputmode="decimal" data-n="1" autocomplete="off"></label>
+        <label class="f"><span>Ene <span class="u">(Wh)</span></span><input id="rWh" type="text" inputmode="decimal" data-n="1" autocomplete="off"></label>
+        <label class="f"><span>Tim <span class="u">(hh:mm:ss)</span></span><input id="rTime" placeholder="003:31:05"></label>
+        <label class="f"><span>Rest voltage before <span class="u">(V)</span></span><input id="rRest" type="text" inputmode="decimal" data-n="1" autocomplete="off"></label>
+        <label class="f"><span>Max temp <span class="u">(°C)</span></span><input id="rTemp" type="text" inputmode="decimal" data-n="1" autocomplete="off"></label>
+        <label class="f"><span>BAT RES shown <span class="u">(mΩ)</span></span><input id="rBatRes" type="text" inputmode="decimal" data-n="1" autocomplete="off"></label>
+      </div>
+    </div>
+    <div id="rIrBox">
+      <details id="rIrDet"><summary>Internal resistance (two-step)</summary>
+      <div class="grid" style="margin-top:10px">
+        <label class="f"><span>Low current <span class="u">(A)</span></span><input id="rIlo" type="text" inputmode="decimal" data-n="1" autocomplete="off"></label>
+        <label class="f"><span>Voltage at low <span class="u">(V)</span></span><input id="rVlo" type="text" inputmode="decimal" data-n="1" autocomplete="off"></label>
+        <label class="f"><span>High current <span class="u">(A)</span></span><input id="rIhi" type="text" inputmode="decimal" data-n="1" autocomplete="off"></label>
+        <label class="f"><span>Voltage at high <span class="u">(V)</span></span><input id="rVhi" type="text" inputmode="decimal" data-n="1" autocomplete="off"></label>
+      </div></details>
+    </div>
+    <div id="rAdBox" class="hide">
+      <h3>Adapter</h3>
+      <div class="grid">
+        <label class="f"><span>Rated voltage <span class="u">(V)</span></span><input id="rAdV" type="text" inputmode="decimal" data-n="1" autocomplete="off"></label>
+        <label class="f"><span>Rated current <span class="u">(A)</span></span><input id="rAdA" type="text" inputmode="decimal" data-n="1" autocomplete="off"></label>
+      </div>
+      <h3>Load steps (CC current → voltage read)</h3>
+      <table class="rows"><thead><tr><th>Current (A)</th><th>Voltage (V)</th><th></th></tr></thead><tbody id="rAdRows"></tbody></table>
+      <button class="btn ghost small" id="rAdAdd" type="button">+ Add step</button>
+    </div>
+    <div id="rSolBox" class="hide">
+      <h3>Panel</h3>
+      <div class="grid">
+        <label class="f"><span>Rated Pmax <span class="u">(W)</span></span><input id="rSP" type="text" inputmode="decimal" data-n="1" autocomplete="off"></label>
+        <label class="f"><span>Vmp <span class="u">(V)</span></span><input id="rSVmp" type="text" inputmode="decimal" data-n="1" autocomplete="off"></label>
+        <label class="f"><span>Voc <span class="u">(V)</span></span><input id="rSVoc" type="text" inputmode="decimal" data-n="1" autocomplete="off"></label>
+        <label class="f"><span>Isc <span class="u">(A)</span></span><input id="rSIsc" type="text" inputmode="decimal" data-n="1" autocomplete="off"></label>
+      </div>
+      <h3>CV sweep (voltage set → current read)</h3>
+      <table class="rows"><thead><tr><th>Voltage (V)</th><th>Current (A)</th><th></th></tr></thead><tbody id="rSolRows"></tbody></table>
+      <button class="btn ghost small" id="rSolAdd" type="button">+ Add point</button>
+    </div>
+    <h3>Notes and verdict</h3>
+    <div class="grid">
+      <label class="f" style="grid-column:1/-1">Notes<textarea id="rNotes" placeholder="Conditions, observations, what you did next"></textarea></label>
+      <label class="f">Verdict<select id="rOver"><option value="">Automatic</option><option value="good">Good (set by hand)</option><option value="worn">Worn (set by hand)</option><option value="bad">Replace (set by hand)</option></select></label>
+    </div>
+  </div>
+  <div class="panel" id="rLive">
+    <h2>Result</h2>
+    <div id="rCalc"></div>
+  </div>
+  <div class="panel">
+    <div class="actions">
+      <button class="btn" id="rSave">SAVE</button>
+      <button class="btn ghost" id="rNew">New record</button>
+      <button class="btn ghost hide" id="rDup">Duplicate for a retest</button>
+      <button class="btn ghost hide" id="rRecycle">Mark as recycled</button>
+      <span style="flex:1"></span>
+      <button class="btn danger hide" id="rDel">Delete</button>
+    </div>
+  </div>
+</section>
+
+<!-- TOOLS -->
+<section class="tab" id="tab-tools">
+  <div class="panel">
+    <h2>Your tools</h2>
+    <p class="sub">Typical current while the motor is working, at the tool's voltage. The starting values are typical for Black &amp; Decker 18 V tools: edit them, add your own, remove what you don't have.</p>
+    <table class="rows tl"><thead><tr><th>Tool</th><th>Volt (V)</th><th>Load (A)</th><th></th></tr></thead><tbody id="tRows"></tbody></table>
+    <div class="actions" style="margin-top:10px"><button class="btn ghost small" id="tAdd" type="button">+ Add tool</button><span style="flex:1"></span><button class="btn" id="tSave">SAVE TOOLS</button></div>
+  </div>
+  <div class="panel">
+    <h2>Which pack for which tool</h2>
+    <p class="sub">Every finished battery test with the same voltage as the tool. Runtime is motor-on time.</p>
+    <div id="tMatrix"></div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section class="tab" id="tab-results">
+  <div class="panel">
+    <div class="kpis" id="sKpis"></div>
+  </div>
+  <div class="panel">
+    <div class="filters">
+      <label class="f">Search<input id="fQ" placeholder="Item or note"></label>
+      <label class="f">Test<select id="fType"><option value="">All tests</option><option value="capacity">Battery capacity</option><option value="ir">Quick screen / IR</option><option value="adapter">Power adapter</option><option value="solar">Solar panel</option></select></label>
+      <label class="f">Verdict<select id="fVer"><option value="">All verdicts</option><option value="good">Good</option><option value="worn">Worn</option><option value="bad">Replace</option><option value="info">Info / running</option></select></label>
+      <label class="f">Units<select id="fUse"><option value="">In use and recycled</option><option value="use">In use</option><option value="gone">Recycled</option></select></label>
+    </div>
+    <div class="tbl"><table><thead><tr>
+      <th class="sort" data-k="date">Date</th><th class="sort" data-k="item">Item</th><th class="sort" data-k="type">Test</th>
+      <th>Result</th><th class="sort num" data-k="pct">% of rated</th><th class="sort" data-k="ver">Verdict</th></tr></thead>
+      <tbody id="sRows"></tbody></table></div>
+    <div class="cards" id="sCards"></div>
+    <p class="note" id="sEmpty"></p>
+  </div>
+</section>
+</main>
+
+<div class="setpage">
+  <div class="panel">
+    <h2>Sync and backup</h2>
+    <p class="sub">Records are encrypted with your passphrase. With a GitHub token on this device they are saved in your private <b>solar</b> repository and shared by all your devices; without one they stay on this device.</p>
+    <div class="syncbox">
+      <div class="st" id="syncSt">–</div>
+      <label class="f"><span>GitHub token <span class="u">(fine-grained, on solar only: Contents read and write, Actions read and write)</span></span><input id="ghTok" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+      <div class="actions"><button class="btn" id="tokSave">SAVE TOKEN AND SYNC</button><button class="btn ghost" id="syncNow">Sync now</button><button class="btn ghost" id="tokCopy">Copy token</button><button class="btn ghost" id="tokDel">Remove token from this device</button></div>
+    </div>
+    <h3>Backup files</h3>
+    <div class="actions">
+      <button class="btn ghost" id="xCsv">Export CSV</button>
+      <button class="btn ghost" id="xJson">Export backup (JSON)</button>
+      <button class="btn ghost" id="xImp">Import backup</button>
+      <input type="file" id="xFile" accept=".json,application/json" class="hide">
+    </div>
+  </div>
+</div>
+
+<div class="foot"><div class="fstat"><span>Records <strong id="asofN">–</strong> · <span id="asofD"></span></span><span class="syncline"><span class="dot" id="syncDot"></span><span id="syncTxt">–</span></span></div><button class="linkbtn" id="verBtn">v3.1.1 · Version history</button><a class="linkbtn" id="manualLink">User manual</a><button class="linkbtn" id="lockBtn">Lock this device</button><span>Battery tests · ATORCH DL24 (150 W)</span></div>
+
+
+<div class="scrim" id="scrim"><div class="modal" id="modal"></div></div>
+<div class="scrim" id="lockScrim"><form class="modal unlock" id="lockForm" autocomplete="on">
+  <h2>Unlock</h2>
+  <p class="note">The records are encrypted. Enter your passphrase to open them on this device.</p>
+  <input type="text" name="username" value="solar-dash" autocomplete="username" hidden>
+  <input id="pass" name="password" type="password" autocomplete="current-password" placeholder="Passphrase" aria-label="Passphrase" required>
+  <label class="chk"><input type="checkbox" id="remember" checked> Remember on this device</label>
+  <p class="err" id="lockErr" role="alert"></p>
+  <div class="actions"><button class="btn" id="unlockBtn" type="submit">UNLOCK</button></div>
+</form></div>
+<div class="busy" id="busy"><div class="box"><div class="wheel"></div><span id="busyMsg">Working…</span></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var VERSION='3.1.1';
+var HISTORY=[
+  {v:'3.1.1',d:'2027-01-01',k:'Fix',c:['The warning that a lithium battery is too cold to charge now stays until the battery is back at 2 °C. The controller stops charging at 0 °C and starts again only at 2 °C, as the readings of last winter show; until now the warning went away just above 0 °C, while nothing was charged yet. Between the two the bar at the top says: charges again at 2 °C. The message that all is in order again counts its day from 2 °C too.']},
+  {v:'3.1.0',d:'2027-01-01',k:'Feature',c:['What needs attention stands in the middle under the top bar, in the same faded bar as the options and the sections: the name of the site as the lighter part, with its amber or red dot, and beside it what is wrong. A tap on it opens the tile of that site, from Charts, Days and Settings too. The notes that you are offline, that the readings are old or that notifications have stopped look the same.']},
+  {v:'3.0.1',d:'2027-01-01',k:'Fix',c:['An alert is said once at the top of Now. The amber or red box that repeated the line under the top bar is gone; the line stays, and each site still shows its own alerts in its tile. A battery too cold to charge is said once in the tile as well. A temperature just below zero showed as -0 °C; now with its decimal, as in −0.3 °C.']},
+  {v:'3.0.0',d:'2026-12-31',k:'Major',c:['Release 3. Notifications, as in Home Sentinel: your iPhone tells you when something is wrong at a site, also while the app is shut. Switch them on in Settings on each device that should get them, and choose the kinds: a battery low or nearly empty, a lithium battery too cold to charge, no readings from a site for 12 hours, a gel battery over 15 V or a load that is not as usual. One message when it begins and one when it is in order again, no reminders. From 22:00 to 7:00 only a nearly empty battery is told at once. Send a test tries it out. Release 3 also gathers what came since release 2: the name Solar Sentinel, opening without a connection, the year view and the charge cycles, the look and the bar of Home Sentinel, Settings behind a gear, pull to refresh, the swipe from page to page, and the charts drawn as in Home Sentinel.']},
+  {v:'2.29.0',d:'2026-12-31',k:'Feature',c:['Swipe sideways to turn the page, as in Home Sentinel: to the left the next page of the bar, to the right the one before. The page follows your finger; let go early and it comes back. On a chart a slow finger reads the values and a quick flick turns the page. The table of Days scrolls first and turns the page once it stands at its end. A test record typed and not saved yet holds the page, with a message.']},
+  {v:'2.28.0',d:'2026-12-31',k:'Feature',c:['Charts drawn as in Home Sentinel. The scale runs over round figures with a thin line at each, close to the left edge of the tile. At the right of the title stand the lowest and highest value of the period, or the names of the two lines. Days and months are named in the middle of their stretch, and the hours of 24 h as 18, 00, 06, 12. The lines are no longer filled underneath. The limits are thin grey dashed lines with their word (Check 12.9 V). The value under your finger comes in one small box over the chart and stays a moment. The small chart in an open tile on Now and the chart of a test in Tests are drawn the same way. All pages: the names stand at the same height in every tile, and the tiles are a little closer together.']},
+  {v:'2.27.1',d:'2026-12-31',k:'Fix',c:['The settings button has a new sign: two cogs. The old one had thin spokes round a ring and looked like a sun.']},
+  {v:'2.27.0',d:'2026-12-31',k:'Feature',c:['Sync and backup (the GitHub token, Sync now and the backup files) has moved from the end of Results to Settings, behind the gear.']},
+  {v:'2.26.0',d:'2026-12-31',k:'Feature',c:['Nothing changed on this page. On Now, the picture of each site is painted in the fade of the page itself.']},
+  {v:'2.25.3',d:'2026-12-31',k:'Fix',c:['The app icon has the same teal ground as Home Sentinel, instead of green.']},
+  {v:'2.25.2',d:'2026-12-31',k:'Fix',c:['On a very narrow phone the words in the top bar are a little smaller, so that the longest of them is not cut. On the status pages the words shown while readings are fetched are shorter.']},
+  {v:'2.25.1',d:'2026-12-31',k:'Fix',c:['The bars of options are as wide as their words need, on a phone too. Until now they were stretched over the whole width.']},
+  {v:'2.25.0',d:'2026-12-31',k:'Feature',c:['The bars look like those of Home Sentinel. The bar at the bottom has a sign for each page, and only the page that is open has its word beside its sign. The bars of options are slimmer. What are you testing? is one line instead of two, with shorter words: Capacity, Quick / IR, Adapter, Solar. The records keep the full names.']},
+  {v:'2.24.0',d:'2026-12-31',k:'Feature',c:['Nothing changed on this page. On Days, a finger on a bar of the chart now shows its value in a small box over that bar.']},
+  {v:'2.23.0',d:'2026-12-30',k:'Feature',c:['The lines that stood at the end of the page (the record count and the sync state, Version history, User manual, Lock this device) have moved to a Settings page of their own, behind a gear in the top bar beside the theme button, as on the status pages and in Home Sentinel. The page now ends with its tiles. On Settings the gear turns into an arrow that leads back, and the bar of sections is not shown.']},
+  {v:'2.22.0',d:'2026-12-30',k:'Feature',c:['The bar of sections is now the small see-through bar of words at the bottom centre, as on the status pages and in Home Sentinel, on a phone and on a wide screen alike. It replaces the bar with icons across the bottom of the phone and the bar under the top bar on a wide screen. Short messages stand just over it.']},
+  {v:'2.21.0',d:'2026-12-30',k:'Feature',c:['Look brought in line with Home Sentinel. Short messages at the bottom come in a dark see-through box in both looks, as on the status pages; a long one breaks onto more lines instead of being cut. The chosen section is marked in light teal, not orange.']},
+  {v:'2.20.0',d:'2026-12-29',k:'Feature',c:['Pull down to sync. In the Home Screen app, pull the page down from its top and let go: the records are synced, as with ↻. While you pull, the top bar says "Pull to sync", then "Release to sync", and ↻ turns. On the status pages the same gesture fetches new readings. In a browser the gesture stays with the browser, which loads the page again.']},
+  {v:'2.19.4',d:'2026-12-29',k:'Fix',c:['No change in Tests. The timer no longer waits on a run that GitHub never starts.']},
+  {v:'2.19.3',d:'2026-12-29',k:'Fix',c:['No change in Tests. The collector now tries again when GitHub refuses to publish the page.']},
+  {v:'2.19.2',d:'2026-12-28',k:'Fix',c:['Light look: the filled buttons (Save, Start a record, Save tools, Save token and sync, Unlock) were almost black. They now take the lighter teal of the page background. The dark look is unchanged.']},
+  {v:'2.19.1',d:'2026-12-28',k:'Fix',c:['Light look: the colour and fade of the top bar now run behind the whole page, as in the dark look. Only the tiles are light.']},
+  {v:'2.19.0',d:'2026-12-28',k:'Feature',c:['No change in Tests. On the status page the Stable’s load is now measured from the charger, day by day.']},
+  {v:'2.18.0',d:'2026-12-28',k:'Feature',c:['No change in Tests. New on the status page: the Load check row on the Stable’s card.']},
+  {v:'2.17.3',d:'2026-12-28',k:'Fix',c:['Saving a record at the same moment as a readings run no longer makes that run fail (no change in Tests itself).']},
+  {v:'2.17.2',d:'2026-12-28',k:'Fix',c:['Decimals can be typed with a comma or a point in every figure (energy in Wh was lost on an iPhone that types a comma).','Units in the field labels keep their case: mAh, Wh, mΩ.']},
+  {v:'2.17.1',d:'2026-12-28',k:'Fix',c:['Status pages only: the Stable’s earlier days use one steady load figure. Nothing changed in Tests.']},
+  {v:'2.17.0',d:'2026-12-28',k:'Feature',c:['Status pages only: the Stable load is now measured through the controller. Nothing changed in Tests.']},
+  {v:'2.16.2',d:'2026-12-28',k:'Fix',c:['Status pages only: false voltage readings are left out. Nothing changed in Tests.']},
+  {v:'2.16.1',d:'2026-12-28',k:'Fix',c:['Status pages only: the Year voltage chart covers the whole year. Nothing changed in Tests.']},
+  {v:'2.16.0',d:'2026-12-28',k:'Feature',c:['Status pages only: Charts has a new period, Year. Nothing changed in Tests.']},
+  {v:'2.15.0',d:'2026-12-28',k:'Feature',c:['Status pages only: full cycles counted from a whole year of readings. Nothing changed in Tests.']},
+  {v:'2.14.1',d:'2026-12-28',k:'Fix',c:['Status pages only: full cycles counted from when each battery went in. Nothing changed in Tests.']},
+  {v:'2.14.0',d:'2026-12-28',k:'Feature',c:['Status pages only: each site card counts the full charging cycles of its battery. Nothing changed in Tests.']},
+  {v:'2.13.0',d:'2026-12-28',k:'Feature',c:['Recycled stamp: when a unit is thrown away, open its record and tap "Mark as recycled". The record is kept, stamped "Recycled" with the date and dimmed in the list. Recycled units are left out of the Good / Worn / Replace counts and of the tool matches; Results has a filter for them.']},
+  {v:'2.12.0',d:'2026-12-27',k:'Feature',c:['Top bar: between the two buttons it now says whether the records are synced and how long ago ("Synced 5 min ago", "On this device only", "Offline").']},
+  {v:'2.11.0',d:'2026-12-27',k:'Feature',c:['Options are now one faded bar with the chosen option as a lighter pill: the four sections (Plan a test, Record, Results, Tools) and "What are you testing?".']},
+  {v:'2.10.0',d:'2026-12-27',k:'Feature',c:['New typeface: Titillium Web, the same as on the status pages. It is part of the app and works without a connection.']},
+  {v:'2.9.1',d:'2026-12-27',k:'Fix',c:['Status pages only: a note removed from their footer. Nothing changed in Tests.']},
+  {v:'2.9.0',d:'2026-12-27',k:'Feature',c:['Status pages only: on the phone the site cards open and close with a tap. Nothing changed in Tests.']},
+  {v:'2.8.0',d:'2026-12-27',k:'Feature',c:['Works without a connection: Tests opens, and records can be planned, saved and changed on the device; they sync with GitHub by themselves when the connection is back. The footer then says "Offline: saved on this device" with an amber ring on the sync button, not a red one.']},
+  {v:'2.7.1',d:'2026-12-27',k:'Fix',c:['Status pages and collector only: a single run that gets no answer from SolarGuardian no longer counts as failed. Nothing changed in Tests.']},
+  {v:'2.7.0',d:'2026-12-27',k:'Feature',c:['Top bar instead of a banner: the name is gone, the theme button is at the left end and the sync button at the right end, with room between them for more buttons.']},
+  {v:'2.6.5',d:'2026-12-27',k:'Fix',c:['Dark look: the colour and fade of the banner now run behind the whole page; the tiles are darker panels on it.']},
+  {v:'2.6.4',d:'2026-12-27',k:'Fix',c:['Dark look: the background around the cards is the slate blue of the banner instead of near black.']},
+  {v:'2.6.3',d:'2026-12-27',k:'Fix',c:['Renamed Solar Sentinel (it was Solar System Monitor).','Bottom bar: the Tests icon is plain like the other three, no longer a coloured symbol.']},
+  {v:'2.6.2',d:'2026-12-27',k:'Fix',c:['After an update, going from Tests back to the status pages could bring back the previous version of the page for some minutes: fixed.','Cleaner banner: the title and the two buttons only.']},
+  {v:'2.6.1',d:'2026-12-27',k:'Fix',c:['Banner: the label "Private · Solar sites" is gone; the title is level with the two buttons.']},
+  {v:'2.6.0',d:'2026-12-27',k:'Feature',c:['Shorter banner: the theme and sync buttons are in its upper right corner. The record count, the sync state and the User manual link moved to the footer. A red ring on the sync button says when the records are not synced, an amber one when they are waiting.','Status pages: same banner, with "Data as of" in the footer; the three site names fit on one line in Charts and Days.']},
+  {v:'2.5.5',d:'2026-12-27',k:'Fix',c:['Status pages: the banner line no longer leaves the % sign on its own line.']},
+  {v:'2.5.4',d:'2026-12-27',k:'Fix',c:['Status pages: the banner names the battery with the lowest charge.']},
+  {v:'2.5.3',d:'2026-12-27',k:'Fix',c:['Status pages: the theme and refresh buttons sit side by side on the right.']},
+  {v:'2.5.2',d:'2026-12-26',k:'Fix',c:['Text on this page is one step larger, the same sizes as the status pages. Fields no longer make the iPhone zoom in when tapped.']},
+  {v:'2.5.1',d:'2026-12-26',k:'Fix',c:['Status pages: the Stable lamp is drawn in line with the other sites.']},
+  {v:'2.5.0',d:'2026-12-26',k:'Feature',c:['Status pages: the arrows in the site picture travel along their lines.']},
+  {v:'2.4.2',d:'2026-12-26',k:'Fix',c:['Opened from the Home Screen, the top of this page no longer hides under the phone status bar.','Banner: records and sync state on the left, the two round buttons on the right, without broken lines.','Bottom bar: a larger Charts icon.']},
+  {v:'2.4.1',d:'2026-12-26',k:'Fix',c:['Status pages: the word "charger" is removed from the site picture.']},
+  {v:'2.4.0',d:'2026-12-26',k:'Feature',c:['Status pages: new soft 3D site pictures, with a sun by day and a moon at night.']},
+  {v:'2.3.3',d:'2026-12-26',k:'Fix',c:['Collector: two runs requested close together no longer make the second one fail.']},
+  {v:'2.3.2',d:'2026-12-26',k:'Fix',c:['Renamed Solar System Monitor.']},
+  {v:'2.3.1',d:'2026-12-26',k:'Fix',c:['Bookmark and tab icon without the green square.']},
+  {v:'2.3.0',d:'2026-12-26',k:'Feature',c:['Status pages: Today so far and Yesterday also show amp-hours in and out.']},
+  {v:'2.2.2',d:'2026-12-26',k:'Fix',c:['Status pages: readings are now collected every 15 minutes.']},
+  {v:'2.2.1',d:'2026-12-26',k:'Fix',c:['Status pages: text corrected, readings are collected every 30 minutes for now.']},
+  {v:'2.2.0',d:'2026-12-26',k:'Feature',c:['Status pages: readings collected every 15 minutes by a timer outside GitHub.']},
+  {v:'2.1.2',d:'2026-12-26',k:'Fix',c:['Sync: a record saved or deleted while an earlier save was still uploading is no longer lost.','A remembered key that no longer fits (passphrase changed) is asked for again instead of being used; records that cannot be opened are set aside on the device, never overwritten, and come back if their passphrase is entered again.','A wrong passphrase typed while offline is refused.','Longer messages stay on screen longer.']},
+  {v:'2.1.1',d:'2026-12-26',k:'Fix',c:['Updates itself when a newer version is published.']},
+  {v:'2.1.0',d:'2026-12-26',k:'Feature',c:['Main page picture: voltages, load current and flow arrows.']},
+  {v:'2.0.5',d:'2026-12-26',k:'Feature',c:['Copy token: copies the GitHub token on this device so you can paste it into another browser or the home-screen app.','Token label lists both permissions it needs.']},
+  {v:'2.0.4',d:'2026-12-26',k:'Fix',c:['Main page: says when this device has no token and the readings are old.']},
+  {v:'2.0.3',d:'2026-12-26',k:'Fix',c:['Brighter green app icon.']},
+  {v:'2.0.2',d:'2026-12-26',k:'Fix',c:['Banner without the icon tile: shorter on phones.']},
+  {v:'2.0.1',d:'2026-12-26',k:'Fix',c:['Status pages: panel line straight, with the panel current.']},
+  {v:'2.0.0',d:'2026-12-26',k:'Major',c:['Release 2 of Solar Battery Monitor. Theme button ◐ (Automatic, Dark, Light), remembered on each device and shared by all pages.']},
+  {v:'1.7.0',d:'2026-12-26',k:'Feature',c:['Renamed Solar Battery Monitor; clearer battery drawing on the Now page.']},
+  {v:'1.6.1',d:'2026-12-26',k:'Fix',c:['Clearer charger drawing on the Now page.']},
+  {v:'1.6.0',d:'2026-12-26',k:'Feature',c:['Status pages: estimated load and charge count for a load wired straight to the battery; no-sun reserve from the night-time drain.']},
+  {v:'1.5.0',d:'2026-12-26',k:'Feature',c:['Get latest on the status pages: ↻ starts the collector and shows readings a few minutes old; the same GitHub token needs Actions read and write for it.']},
+  {v:'1.4.0',d:'2026-12-25',k:'Feature',c:['Graphic Now page on the status side: each site drawn as panel, charger, battery and load, with live energy flow.']},
+  {v:'1.3.0',d:'2026-12-25',k:'Feature',c:['Renamed Solar battery status. Weekly and monthly summaries in the Days section of the status pages.']},
+  {v:'1.2.0',d:'2026-12-25',k:'Feature',c:['The Battery test bench is now the Tests section of Solar battery status, on the same address, unlock and bottom bar.','Records and tools are encrypted with your passphrase and, with a GitHub token on the device, synced between your devices through your private repository.','Without a token the records stay on the device; backup export and import are unchanged, and a backup from the old test bench can be imported.']},
+  {v:'1.1.0 – 1.0.0',d:'2026-12-25',k:'Status pages',c:['Site status, charts and daily table (see the version history on the Now page).']},
+  {v:'Test bench 1.1.2 – 1.0.0',d:'2026-12-19',k:'Earlier',c:['The standalone Battery test bench: plan calculator (capacity, quick screen / IR, adapters, solar panels), records with automatic verdicts, results, tools list with a fit verdict per pack, CSV and backup export.']}
+];
+var KEY='btb.records.v1', SEEDKEY='btb.seeded.v1', TKEY='btb.tools.v3';
+var MANUAL_FILE='manual.html?v=3.1.1#tests';
+
+/* ---------- chemistry model ---------- */
+var CHEM={
+  flooded:{n:'Flooded lead-acid',fam:'lead',cell:2.0,cut:1.75,full:2.15,rest:2.12,k:1.15},
+  agm:{n:'AGM lead-acid',fam:'lead',cell:2.0,cut:1.75,full:2.15,rest:2.13,k:1.12},
+  gel:{n:'Gel lead-acid',fam:'lead',cell:2.0,cut:1.75,full:2.15,rest:2.13,k:1.12,irx:1.3},
+  sla:{n:'SLA lead-acid',fam:'lead',cell:2.0,cut:1.75,full:2.15,rest:2.13,k:1.12},
+  lfp:{n:'LiFePO4',fam:'lfp',cell:3.2,cut:2.75,full:3.45,rest:3.35,k:1.02},
+  liion:{n:'Li-ion (18650)',fam:'li',cell:3.6,cut:3.0,full:4.2,rest:4.15,k:1.03}
+};
+var RATES=[['C20','C20 (20 h)',20],['C10','C10 (10 h)',10],['C5','0.2C / C5 (5 h)',5],['C2','0.5C (2 h)',2],['C1','1C (1 h)',1],['custom','Custom current',0]];
+var DL24_W=150;
+
+function num(v){var x=parseFloat(String(v).trim().replace(',','.'));return isFinite(x)?x:null;}
+document.addEventListener('input',function(e){var i=e.target;if(i&&i.dataset&&i.dataset.n)i.classList.toggle('badnum',i.value.trim()!==''&&!/^-?\d*[.,]?\d*$/.test(i.value.trim()));});
+function fmt(v,d){if(v===null||v===undefined||!isFinite(v))return '–';return Number(v).toFixed(d===undefined?2:d);}
+function nice(a){if(!isFinite(a))return 0;if(a>=10)return Math.round(a*10)/10;if(a>=1)return Math.round(a*100)/100;return Math.round(a*1000)/1000;}
+function trim(x){return String(x).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'');}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function cellsFor(chem,v){var c=CHEM[chem];if(!c||!v)return null;return Math.max(1,Math.round(v/c.cell));}
+function parseTime(t){if(!t)return null;var p=String(t).trim().split(':').map(Number);if(p.some(isNaN))return null;var h=0;if(p.length===3)h=p[0]+p[1]/60+p[2]/3600;else if(p.length===2)h=p[0]/60+p[1]/3600;else h=p[0];return h>0?h:null;}
+function rateFactor(chem,ah,i){var c=CHEM[chem];if(!c||!ah||!i)return 1;var h=ah/i;var f=Math.pow(h/20,c.k-1);if(c.fam!=='lead'){f=Math.pow(h/5,c.k-1);}return Math.min(1.1,Math.max(.5,f));}
+function irBase(chem,ah,cells){var c=CHEM[chem];if(!c||!ah)return null;cells=cells||cellsFor(chem,c.cell*6);
+  if(c.fam==='lead')return 4*Math.pow(120/ah,0.68)*(cells/6)*(c.irx||1);
+  if(c.fam==='lfp')return 15*(100/ah)*(cells/4);
+  return 25*(2/ah)*cells;}
+function irSteps(chem,ah,cells){var c=CHEM[chem];var vmax=c.full*cells;var cap=135/vmax;var lo,hi;
+  if(c.fam==='lead'){lo=Math.min(1,ah/20);hi=Math.max(ah/20,4*lo);}
+  else{hi=ah;lo=ah*0.2;}
+  hi=Math.min(hi,cap,25);lo=Math.min(lo,hi/4);return [nice(lo),nice(hi)];}
+function verdictText(fam,v){
+  var T={lead:{good:'Fit for regular cycling.',worn:'Light standby duty only (alarm, gate, small backup).',bad:'Recycle it: battery shops and the isola ecologica take lead-acid free.'},
+         lfp:{good:'Fit for daily cycling.',worn:'Usable, with less autonomy. Check the BMS and cell balance.',bad:'Near end of life, or a cell / BMS problem.'},
+         li:{good:'Fit for heavy jobs.',worn:'Fine for light jobs, with shorter runtime.',bad:'Near end of life.'}};
+  return (T[fam]||T.lead)[v]||'';}
+var VLAB={good:'Good',worn:'Worn',bad:'Replace',info:'Info',run:'Running'};
+
+/* ---------- compute a record ---------- */
+function calc(r){
+  var o={ver:'info',msg:'',pct:null,lines:[],chart:null,type:r.type};
+  var c=CHEM[r.chem];
+  if(r.type==='capacity'||r.type==='ir'){
+    var cells=num(r.cells)||cellsFor(r.chem,num(r.v));
+    var ah=num(r.ah), cap=num(r.cap), wh=num(r.wh), h=parseTime(r.time), I=num(r.i);
+    if(r.type==='capacity'&&cap!==null){
+      var capAh=cap/1000; var f=rateFactor(r.chem,ah,I||(ah?ah/20:null)); var exp=ah?ah*f:null;
+      if(exp){o.pct=capAh/exp*100;}
+      o.lines.push(['Capacity',fmt(capAh,capAh<10?3:2)+' Ah',ah?('of '+trim(ah)+' Ah rated'+(Math.abs(f-1)>.03?' · expected at this rate '+fmt(exp,2)+' Ah':'')):'']);
+      if(o.pct!==null)o.lines.push(['Of rated',fmt(o.pct,0)+' %',r.status==='running'?'so far':'']);
+      if(wh!==null)o.lines.push(['Energy',fmt(wh,1)+' Wh',(ah&&num(r.v))?'of about '+fmt(ah*num(r.v),0)+' Wh nominal':'']);
+      if(wh!==null&&capAh>0)o.lines.push(['Average voltage',fmt(wh/capAh,2)+' V',cells?fmt(wh/capAh/cells,2)+' V per cell':'']);
+      if(h)o.lines.push(['Run time',fmt(h,2)+' h','average '+fmt(capAh/h,3)+' A']);
+      if(o.pct!==null){o.ver=o.pct>=80?'good':o.pct>=50?'worn':'bad';}
+    }
+    var ilo=num(r.ilo),ihi=num(r.ihi),vlo=num(r.vlo),vhi=num(r.vhi);
+    if(ilo!==null&&ihi!==null&&vlo!==null&&vhi!==null&&ihi!==ilo){
+      var ir=(vlo-vhi)/(ihi-ilo)*1000; var base=irBase(r.chem,ah,cells); o.ir=ir;
+      var irv=null; if(base){var ratio=ir/base;irv=ratio<=1.5?'good':ratio<=3?'worn':'bad';}
+      o.lines.push(['Internal resistance',fmt(ir,ir<10?1:0)+' mΩ',base?('healthy about '+fmt(base,base<10?1:0)+' mΩ'+(irv?' · '+VLAB[irv].toLowerCase():'')):'']);
+      if(r.type==='ir'&&irv){o.ver=irv;}
+      if(r.type==='capacity'&&o.pct===null&&irv)o.ver=irv;
+    }
+    if(r.type==='ir'&&vhi!==null&&c&&cells&&vhi<=c.cut*cells+0.05){o.ver='bad';o.lines.push(['Under load','collapsed','reached the cutoff voltage at '+trim(ihi)+' A']);}
+    if(c)o.msg=verdictText(c.fam,o.ver);
+    if(r.status==='running'){o.msg='Test still running. Verdict when it reaches the cutoff.';o.ver='info';o.run=true;}
+  } else if(r.type==='adapter'){
+    var V=num(r.adv),A=num(r.ada),rows=(r.steps||[]).filter(function(s){return num(s.i)!==null&&num(s.v)!==null;}).map(function(s){return {i:num(s.i),v:num(s.v)};}).sort(function(a,b){return a.i-b.i;});
+    if(rows.length){
+      var top=rows[rows.length-1]; var atRated=A?rows.filter(function(s){return s.i>=A*0.98;})[0]:null;
+      var ref=atRated||top;
+      if(rows.length>1){var R=(rows[0].v-top.v)/(top.i-rows[0].i)*1000;o.lines.push(['Drop, no load to max',fmt(rows[0].v-top.v,3)+' V','about '+fmt(R,0)+' mΩ incl. cable']);}
+      o.lines.push(['At '+trim(ref.i)+' A',fmt(ref.v,3)+' V',V?fmt(ref.v/V*100,1)+' % of '+trim(V)+' V':'']);
+      if(V){o.pct=ref.v/V*100; if(atRated){o.ver=o.pct>=95?'good':o.pct>=90?'worn':'bad';}
+        o.msg=!atRated?'Step up to the rated '+(A?trim(A)+' A':'current')+' for a verdict.':o.ver==='good'?'Holds its voltage at rated current.':o.ver==='worn'?'Marginal at rated current. Retest with a short, thick cable before blaming the adapter.':'Sags too far at rated current: replace it.';
+        if(atRated)o.lines.push(['Limits','≥ '+fmt(V*.95,2)+' V good',fmt(V*.9,2)+'–'+fmt(V*.95,2)+' V marginal']);}
+      o.chart={kind:'vi',pts:rows,lim:V?[V*.95,V*.9]:null};
+    }
+  } else if(r.type==='solar'){
+    var P=num(r.sp),pts=(r.pts||[]).filter(function(s){return num(s.v)!==null&&num(s.i)!==null;}).map(function(s){return {v:num(s.v),i:num(s.i)};}).sort(function(a,b){return a.v-b.v;});
+    if(pts.length){var best=pts.reduce(function(m,p){return p.v*p.i>m.v*m.i?p:m;});
+      o.lines.push(['Maximum power',fmt(best.v*best.i,1)+' W','at '+trim(best.v)+' V, '+fmt(best.i,2)+' A']);
+      if(P){o.pct=best.v*best.i/P*100;o.lines.push(['Of rated',fmt(o.pct,0)+' %','depends on sun, angle and temperature']);}
+      o.msg='Panel output depends on the light at the time, so there is no pass/fail. Compare panels, or the same panel before and after cleaning, under the same sky.';
+      o.chart={kind:'pv',pts:pts};}
+  }
+  if(r.over){o.ver=r.over;o.manual=true;}
+  if(!o.lines.length&&!o.msg)o.msg='Enter the results to see the verdict.';
+  return o;
+}
+function summary(r,o){
+  if(r.type==='capacity'){var cap=num(r.cap);return cap!==null?fmt(cap/1000,cap<10000?3:2)+' Ah'+(num(r.wh)!==null?' · '+fmt(num(r.wh),1)+' Wh':''):'–';}
+  if(r.type==='ir'){return o.ir!==undefined?'IR '+fmt(o.ir,0)+' mΩ':'–';}
+  if(r.type==='adapter'){var rows=(r.steps||[]).filter(function(s){return num(s.i)!==null&&num(s.v)!==null;});if(!rows.length)return '–';var t=rows.reduce(function(m,s){return num(s.i)>num(m.i)?s:m;});return trim(num(t.v))+' V at '+trim(num(t.i))+' A';}
+  if(r.type==='solar'){var l=o.lines[0];return l?l[1]+' max':'–';}
+  return '–';}
+var TLAB={capacity:'Capacity',ir:'Quick screen / IR',adapter:'Power adapter',solar:'Solar panel'};
+function chip(o){if(o.run)return '<span class="chip info">Running</span>';return '<span class="chip '+o.ver+'">'+(o.type==='adapter'&&o.ver==='worn'?'Marginal':VLAB[o.ver])+(o.manual?' ✎':'')+'</span>';}
+
+/* ---------- tools ---------- */
+var TOOLS_DEFAULT=[
+ {id:'u1',n:'Drill / driver',v:18,a:6},{id:'u2',n:'Hammer drill / driver',v:18,a:9},{id:'u3',n:'Impact driver',v:18,a:9},
+ {id:'u4',n:'Jigsaw',v:18,a:7},{id:'u5',n:'Reciprocating saw',v:18,a:12},{id:'u6',n:'Circular saw',v:18,a:15},
+ {id:'u7',n:'Sander',v:18,a:4},{id:'u8',n:'Orbital sander',v:18,a:5},{id:'u9',n:'Compressor / inflator',v:18,a:9},
+ {id:'u10',n:'Pressure washer',v:18,a:10},{id:'u11',n:'Hedge trimmer',v:18,a:6},
+ {id:'u12',n:'Angle grinder (125 mm)',v:18,a:16}];
+var tools=[];
+function loadTools(){tools=(DOC.tools&&DOC.tools.length?DOC.tools:TOOLS_DEFAULT).map(function(t){return Object.assign({},t);});}
+function storeTools(){DOC.tools=tools.map(function(t){return Object.assign({},t);});DOC.tools_mt=Date.now();persist();return true;}
+var FITLAB={good:'Good',worn:'Limited',bad:'Not suited'};
+function toolFit(r,o,tool){
+  var c=CHEM[r.chem];if(!c)return null;
+  var cells=num(r.cells)||cellsFor(r.chem,num(r.v)),ah=num(r.ah),I=num(tool.a);if(!cells||!ah||!I)return null;
+  var capAh=(r.type==='capacity'&&r.status!=='running'&&num(r.cap)!==null)?num(r.cap)/1000:null;
+  var base=irBase(r.chem,ah,cells),ir=o.ir,est=false;
+  if(ir===undefined||ir===null){est=true;ir=base*(o.pct!=null?1+Math.max(0,90-o.pct)/30:1);}
+  var vcell=c.cell-I*ir/1000/cells;
+  var d1=c.fam==='lead'?0.15:0.4,d2=c.fam==='lead'?0.3:0.6;
+  var checks=[];
+  checks.push(vcell>=c.cell-d1?'good':vcell>=c.cell-d2?'worn':'bad');
+  var C=I/ah;checks.push(C<=8?'good':C<=12?'worn':'bad');
+  var mins=null;if(capAh!==null){mins=capAh/I*60*0.85;checks.push(mins>=5?'good':mins>=3?'worn':'bad');}
+  var rank={good:0,worn:1,bad:2},ver=checks.reduce(function(m,x){return rank[x]>rank[m]?x:m;},'good');
+  var why=[];
+  if(checks[0]!=='good')why.push('voltage sags to about '+fmt(vcell,2)+' V per cell under load'+(checks[0]==='bad'?': it will cut out':': less power, cuts out near the end'));
+  if(checks[1]!=='good')why.push('draws '+fmt(C,0)+'× the pack\'s capacity in amps'+(checks[1]==='bad'?': too much for this pack':': it will get hot'));
+  if(mins!==null&&checks[2]!=='good')why.push('only about '+fmt(mins,0)+' min of motor time');
+  if(!why.length)why.push(mins!==null?'enough runtime and power':'enough power');
+  if(est&&o.pct==null&&capAh===null)why.push('IR estimated (no test data yet)');
+  return {ver:ver,mins:mins,vcell:vcell,why:why.join('; '),est:est};
+}
+function toolsFor(r){var V=num(r.v);if(!V)return [];return tools.filter(function(t){return Math.abs(num(t.v)-V)<=0.6;});}
+function fitTable(r,o){
+  if(!(r.type==='capacity'||r.type==='ir'))return '';
+  var list=toolsFor(r);if(!list.length)return '';
+  if(r.status==='running')return '<h3>Fit for your tools</h3><p class="note">Shown when the test is marked Done.</p>';
+  var rows=list.map(function(t){var f=toolFit(r,o,t);if(!f)return '';return '<tr><td>'+esc(t.n)+' <span class="note">'+trim(num(t.a))+' A</span></td><td class="num">'+(f.mins!==null?'≈ '+fmt(f.mins,0)+' min':'–')+'</td><td><span class="chip '+f.ver+'">'+FITLAB[f.ver]+'</span> <span class="why">'+esc(f.why)+'</span></td></tr>';}).join('');
+  return '<h3>Fit for your tools</h3><table class="fit"><tbody>'+rows+'</tbody></table><p class="note">'+(o.ir!==undefined?'Uses the measured internal resistance.':'Internal resistance estimated from the capacity result; measure it (two-step) for a firmer answer.')+' Runtime is motor-on time with this pack.</p>';
+}
+
+/* ---------- chart ---------- */
+var STEPS=[.01,.02,.05,.1,.2,.5,1,2,5,10,20,50,100,200,500,1000];
+var textW=(function(){var c=document.createElement('canvas').getContext('2d');return function(t){c.font='11px "Titillium Web",sans-serif';return c.measureText(t).width;};})();
+function scaleOf(lo,hi,most){
+  var step=STEPS.filter(function(q){return Math.ceil(hi/q-1e-6)-Math.floor(lo/q+1e-6)<=most;})[0]||2000,bot=Math.floor(lo/step+1e-6)*step,top=Math.max(bot+step,Math.ceil(hi/step-1e-6)*step),t=[];
+  for(var k=0;k<=Math.round((top-bot)/step);k++)t.push(bot+k*step);
+  return {bot:bot,top:top,ticks:t,word:function(v){return Math.abs(v)<step/9?'0':v.toFixed(step<.1?2:step<1?1:0);}};
+}
+function chart(ch){
+  if(!ch||!ch.pts||!ch.pts.length)return '';
+  var vi=ch.kind==='vi',pts=ch.pts.map(function(p){return vi?[p.i,p.v]:[p.v,p.v*p.i];}),W=Math.max(260,Math.min(640,$('rCalc').clientWidth||337)),H=190,T=14,B=22;
+  var ys=pts.map(function(p){return p[1];}),lo=Math.min.apply(null,ys),hi=Math.max.apply(null,ys),said=fmt(lo,vi?2:0)+' to '+fmt(hi,vi?2:0)+(vi?' V':' W'),all=ys.concat(ch.lim||[]);
+  lo=vi?Math.min.apply(null,all):0;hi=Math.max.apply(null,all);if(vi&&hi-lo<.1){lo-=.05;hi+=.05;}
+  var sy=scaleOf(lo,hi,5),xs=pts.map(function(p){return p[0];}),sx=scaleOf(vi?0:Math.min.apply(null,xs),Math.max.apply(null,xs)||1,W<400?5:8);
+  var L=Math.ceil(Math.max.apply(null,sy.ticks.map(function(v){return textW(sy.word(v));})))+8,R=6;
+  function X(v){return L+(v-sx.bot)/(sx.top-sx.bot)*(W-L-R);} function Y(v){return T+(1-(v-sy.bot)/(sy.top-sy.bot))*(H-T-B);}
+  var mi=0;if(!vi)pts.forEach(function(p,i){if(p[1]>pts[mi][1])mi=i;});
+  var s='<div class="ch-cap"><span>'+(vi?'Voltage against current':'Power against voltage')+'</span><span>'+(vi?said:'<i></i>most '+fmt(pts[mi][1],1)+' W at '+fmt(pts[mi][0],1)+' V')+'</span></div>';
+  s+='<svg class="chart" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(vi?'Voltage against current':'Power against voltage')+'">';
+  sy.ticks.forEach(function(v){s+='<line class="gr" x1="'+L+'" x2="'+W+'" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'"/><text x="'+(L-7)+'" y="'+(Y(v)+3.8).toFixed(1)+'" text-anchor="end">'+sy.word(v)+'</text>';});
+  sx.ticks.forEach(function(v,k){var last=k===sx.ticks.length-1,w=sx.word(v)+(last?(vi?' A':' V'):'');s+='<text x="'+(last?W:X(v).toFixed(1))+'" y="'+(H-6)+'" text-anchor="'+(last?'end':'middle')+'">'+w+'</text>';});
+  if(ch.lim)ch.lim.forEach(function(l,k){s+='<line class="lim" x1="'+L+'" x2="'+W+'" y1="'+Y(l).toFixed(1)+'" y2="'+Y(l).toFixed(1)+'"/>';});
+  s+='<polyline class="ln" points="'+pts.map(function(p){return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1);}).join(' ')+'"/>';
+  pts.forEach(function(p,i){s+='<circle class="'+(!vi&&i===mi?'mpp':'pt')+'" cx="'+X(p[0]).toFixed(1)+'" cy="'+Y(p[1]).toFixed(1)+'" r="'+(!vi&&i===mi?4.5:3)+'"/>';});
+  if(ch.lim)ch.lim.forEach(function(l,k){s+='<text class="lim-t" x="'+(L+5)+'" y="'+(Y(l)+(k?11.5:-4.5)).toFixed(1)+'">'+(k?'Marginal 90 %':'Good 95 %')+'</text>';});
+  return s+'</svg>';
+}
+
+/* ---------- storage ---------- */
+var recs=[];
+function store(){stampChanges();persist();return true;}
+function load(){recs=(DOC.recs||[]).map(function(r){return Object.assign({},r);});snapshot();}
+function uid(){return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+
+var SEED=[];  // records come from sync or an imported backup, never from the page itself
+
+/* ---------- encrypted storage, synced through the private GitHub repository ----------
+   The whole list (records, tools, deletions) is one document, encrypted on the device with the
+   passphrase key (AES-256-GCM, the same key that opens the solar data). It is kept on the device and,
+   with a GitHub token, in solar/tests/records.enc. Devices merge by record: the newest edit wins,
+   deletions are remembered. */
+var GH_OWNER='4cgzzrsjs9-lang', GH_REPO='solar', GH_PATH='tests/records.enc';
+var LKEY='solar.tests', PKEY='solar.tests.pending', GKEY='solar.ghtoken', KKEY='solar.key';
+var DOC={v:1,recs:[],tools:null,tools_mt:0,deleted:{}};
+var AKEY=null, SALT='XwyafjHYSyah6cQNey9ugw==', ITER=600000;
+var lastRec={}, syncing=false, syncAgain=false, lastSync=null, syncErr='', saveTimer=null;
+
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}return null;}
+function b64d(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);});}
+function b64e(buf){var s='';new Uint8Array(buf).forEach(function(b){s+=String.fromCharCode(b);});return btoa(s);}
+function bare(r){var o=Object.assign({},r);delete o.mt;return JSON.stringify(o);}
+function snapshot(){lastRec={};recs.forEach(function(r){lastRec[r.id]=bare(r);});}
+function stampChanges(){var now=Date.now(),seen={};
+  recs.forEach(function(r){seen[r.id]=1;if(lastRec[r.id]!==bare(r))r.mt=now;});
+  Object.keys(lastRec).forEach(function(id){if(!seen[id])DOC.deleted[id]=now;});
+  DOC.recs=recs.map(function(r){return Object.assign({},r);});snapshot();}
+function agoTxt(t){var m=Math.max(0,Math.floor((Date.now()-t)/60000));return m<1?'just now':m<60?m+' min ago':m<2880?Math.floor(m/60)+' hr ago':Math.floor(m/1440)+' days ago';}
+
+async function encryptDoc(doc){
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var z=await new Response(new Blob([JSON.stringify(doc)]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer();
+  var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},AKEY,z);
+  return {v:1,kdf:'PBKDF2-SHA256',iter:ITER,salt:SALT,iv:b64e(iv),z:'deflate',ct:b64e(ct)};}
+async function decryptDoc(env){
+  var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(env.iv)},AKEY,b64d(env.ct));
+  return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('deflate'))).text());}
+async function saveLocal(){try{ls(LKEY,JSON.stringify(await encryptDoc(DOC)));}catch(e){}}
+function persist(){ls(PKEY,'1');saveLocal().then(function(){clearTimeout(saveTimer);saveTimer=setTimeout(function(){sync(false);},300);});}
+
+function mergeDocs(a,b){if(!b)return a;var out={v:1,deleted:{},recs:[],tools:null,tools_mt:0},m={};
+  [a.deleted||{},b.deleted||{}].forEach(function(d){Object.keys(d).forEach(function(k){out.deleted[k]=Math.max(out.deleted[k]||0,d[k]);});});
+  [b.recs||[],a.recs||[]].forEach(function(list){list.forEach(function(r){var o=m[r.id];if(!o||(r.mt||0)>=(o.mt||0))m[r.id]=r;});});
+  out.recs=Object.keys(m).map(function(k){return m[k];}).filter(function(r){return !((out.deleted[r.id]||0)>=(r.mt||0));});
+  out.recs.sort(function(x,y){return String(x.date||'').localeCompare(String(y.date||''))||String(x.id).localeCompare(String(y.id));});
+  if((b.tools_mt||0)>(a.tools_mt||0)){out.tools=b.tools;out.tools_mt=b.tools_mt;}else{out.tools=a.tools;out.tools_mt=a.tools_mt||0;}
+  return out;}
+function canon(d){return JSON.stringify(mergeDocs(d,{recs:[],deleted:{},tools:null,tools_mt:-1}));}
+
+function ghApi(method,body){
+  var h={'Authorization':'Bearer '+ls(GKEY),'Accept':'application/vnd.github+json'};if(body)h['Content-Type']='application/json';
+  return fetch('https://api.github.com/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+GH_PATH+(method==='GET'?'?ref=main':''),
+    {method:method,cache:'no-store',headers:h,body:body?JSON.stringify(body):undefined});}
+function refused(st){return new Error('GitHub refused the token ('+st+'). Check that it can read and write files in solar and has not expired.');}
+async function fetchRemote(){var r=await ghApi('GET');
+  if(r.status===404)return {doc:null,sha:null};
+  if(r.status===401||r.status===403)throw refused(r.status);
+  if(!r.ok)throw new Error('GitHub answered '+r.status+'.');
+  var j=await r.json(),doc;
+  try{doc=await decryptDoc(JSON.parse(atob(String(j.content||'').replace(/\s/g,''))));}catch(e){throw new Error('The records in GitHub were saved with a different passphrase.');}
+  return {doc:doc,sha:j.sha};}
+async function pushDoc(doc,sha){var env=await encryptDoc(doc),body={message:'Battery tests '+new Date().toISOString().slice(0,16).replace('T',' '),content:btoa(JSON.stringify(env)),branch:'main'};
+  if(sha)body.sha=sha;
+  var r=await ghApi('PUT',body);
+  if(r.status===409||r.status===422)return null;
+  if(r.status===401||r.status===403)throw refused(r.status);
+  if(!r.ok)throw new Error('GitHub answered '+r.status+' when saving.');
+  return (await r.json()).content.sha;}
+
+async function sync(manual){
+  if(!ls(GKEY)){setSync();if(manual)toast('Add a GitHub token first.');return;}
+  if(syncing){syncAgain=true;return;}
+  syncing=true;setSync('run');var done=false;
+  try{
+    for(var n=0;n<3&&!done;n++){
+      var r=await fetchRemote(),merged=mergeDocs(DOC,r.doc);
+      if(!r.doc||canon(merged)!==canon(r.doc)){if(await pushDoc(merged,r.sha)===null)continue;}
+      // Anything saved or deleted on this device while GitHub was answering is in DOC but not in `merged`:
+      // merge again instead of replacing DOC, or that change would be lost.
+      var before=canon(DOC);
+      DOC=mergeDocs(DOC,merged);
+      var after=canon(DOC);
+      await saveLocal();
+      if(after===canon(merged))ls(PKEY,null);else syncAgain=true;   // the late change goes up in the next round
+      lastSync=Date.now();syncErr='';done=true;
+      if(after!==before)refreshTests();
+    }
+    if(!done)throw new Error('GitHub kept changing while saving. Try again.');
+  }catch(e){syncErr=netErr(e);}
+  syncing=false;setSync();
+  if(manual)toast(syncErr===OFFLINE?'No connection: saved on this device, it syncs when the connection is back.':syncErr?'Not synced: '+syncErr:'Synced with GitHub.');
+  if(syncAgain){syncAgain=false;sync(false);}}
+/* A request that never reached GitHub (no connection) is not a fault: the records stay on the device and sync later. */
+var OFFLINE='offline';
+function netErr(e){var m=(e&&e.message)||String(e);return (navigator.onLine===false||(e instanceof TypeError&&/fetch|load failed|network/i.test(m)))?OFFLINE:m;}
+function refreshTests(){load();loadTools();renderHead();
+  if($('tab-results').classList.contains('on'))renderList();
+  if($('tab-tools').classList.contains('on'))renderTools();}
+function setSync(state){var tok=!!ls(GKEY),pend=ls(PKEY)==='1',msg,cls='',btn=$('syncBtn');
+  if(state==='run'){cls='run';msg='Syncing…';btn.innerHTML='<span class="spin"></span>';btn.disabled=true;}
+  else{btn.textContent='↻';btn.disabled=false;
+    if(!tok)msg='On this device only';
+    else if(syncErr===OFFLINE){cls='run';msg='Offline: saved on this device';}
+    else if(syncErr){cls='err';msg='Not synced';}
+    else if(lastSync){cls='ok';msg='Synced '+agoTxt(lastSync);}
+    else{cls=pend?'run':'';msg=pend?'Waiting to sync':'Not synced yet';}}
+  $('syncDot').className='dot '+cls;$('syncTxt').textContent=msg;
+  var top=$('syncTop');if(top)top.textContent=syncErr===OFFLINE&&state!=='run'&&tok?'Offline':msg;   // the same state between the two top buttons
+  btn.setAttribute('data-s',state==='run'?'':cls==='err'?'err':cls==='run'?'wait':'');   // ring on the button: the text is down in the footer
+  $('syncSt').textContent=!tok?'No GitHub token on this device: records are kept here only. Add a token to share them between your devices.'
+    :syncErr===OFFLINE?'No connection: your records and changes are kept on this device and go to GitHub when the connection is back.'
+    :syncErr?'Not synced: '+syncErr+(pend?' Your changes are kept on this device and go to GitHub at the next sync.':'')
+    :msg+(lastSync?'. Same records on every device with a token.':'.');}
+
+/* ---------- unlock ---------- */
+/* A newer version is published: load it from an address that names the version (the phone cannot answer that with its stored copy of the old page). From whatever address the old copy was opened; if the versioned address still gives an old page, one more try, then leave it. */
+function appUpdate(v){if(!v||v===VERSION)return;var u=new URL(location.href);
+  if(u.searchParams.get('v')===v){try{if(sessionStorage.getItem('solar.retried.t')===v)return;sessionStorage.setItem('solar.retried.t',v);}catch(x){return;}u.searchParams.set('r',Date.now());}
+  else{u.searchParams.set('v',v);u.searchParams.delete('r');}
+  location.replace(u.pathname+u.search+u.hash);}
+async function kdfParams(){try{var r=await fetch('data.enc?t='+Date.now(),{cache:'no-store'});if(r.ok){var e=await r.json();SALT=e.salt;ITER=e.iter;if(r.headers.get('x-solar-offline')!=='1')appUpdate(e.app);return e;}}catch(e){}return null;}   // offline: the copy kept on the device (sw.js)
+async function opens(key,env){try{await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(env.iv)},key,b64d(env.ct));return true;}catch(e){return false;}}
+function aside(){try{var a=JSON.parse(ls(LKEY+'.unreadable')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+function localEnv(){var e=ls(LKEY);if(!e)return null;try{return JSON.parse(e);}catch(x){return null;}}
+async function keyFromStore(){var k=ls(KKEY);if(!k)return null;try{return await crypto.subtle.importKey('raw',b64d(k),{name:'AES-GCM'},false,['encrypt','decrypt']);}catch(e){return null;}}
+function askKey(msg){return new Promise(function(res){
+  $('lockErr').textContent=msg||'';$('lockScrim').classList.add('on');setTimeout(function(){$('pass').focus();},50);
+  $('lockForm').onsubmit=async function(ev){ev.preventDefault();var b=$('unlockBtn');b.disabled=true;b.innerHTML='<span class="spin"></span> UNLOCKING…';$('lockErr').textContent='';
+    try{var enc=await kdfParams(),rem=$('remember').checked;
+      var base=await crypto.subtle.importKey('raw',new TextEncoder().encode($('pass').value),'PBKDF2',false,['deriveKey']);
+      var key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64d(SALT),iterations:ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},rem,['encrypt','decrypt']);
+      if(enc){if(!await opens(key,enc))throw new Error('That passphrase does not open the data.');}
+      else{var loc=localEnv();if(loc&&!await opens(key,loc))throw new Error('That passphrase does not open the records saved on this device.');}
+      if(rem)ls(KKEY,b64e(await crypto.subtle.exportKey('raw',key)));
+      $('pass').value='';$('lockScrim').classList.remove('on');res(key);
+    }catch(x){$('lockErr').textContent=x.message||'Could not unlock.';}
+    finally{b.disabled=false;b.textContent='UNLOCK';}};});}
+
+/* ---------- pull down to sync (2.20.0) ----------
+   The iPhone's gesture, as on the status pages: at the top of the page, pull down and let go; it does what ↻ does
+   here, a sync. Only where the page is a Home Screen app (class app on html, set by the small script in <head>):
+   in a browser the same gesture is the browser's own and loads the page again. The listeners only watch (passive).
+   The sign is the top bar itself: its words, and ↻ turning with the pull. Not while a box or the busy layer is
+   shown, while a sync is going, or further down the page. To take it back: remove wirePull and its call. */
+var PULL=90, pull=null, pullSaid=false;
+function canPull(){return document.documentElement.classList.contains('app')&&!!AKEY&&!syncing&&(window.scrollY||0)<=0&&!document.querySelector('.scrim.on,.busy.on');}
+function pullShow(){
+  $('syncBtn').style.transform=pull?'rotate('+Math.round(Math.min(1,pull.d/PULL)*270)+'deg)':'';
+  if(pull&&pull.d>12){$('syncTop').textContent=pull.armed?'Release to sync':'Pull to sync';pullSaid=true;}
+  else if(pullSaid){pullSaid=false;if(!syncing)setSync();}}   // the bar says the sync state again
+function pullEnd(go){var p=pull;if(!p)return;pull=null;pullShow();if(go&&p.armed&&canPull())sync(true);}
+function wirePull(){
+  addEventListener('touchstart',function(e){
+    if(pull){pull=null;pullShow();}   // a second finger came down: no longer a pull
+    if(e.touches.length!==1||!canPull()||(e.target.closest&&e.target.closest('input,select,textarea')))return;
+    pull={x:e.touches[0].clientX,y:e.touches[0].clientY,d:0,armed:false};},{passive:true});
+  addEventListener('touchmove',function(e){
+    if(!pull)return;
+    var t=e.touches[0],dy=t.clientY-pull.y,dx=Math.abs(t.clientX-pull.x);
+    if(e.touches.length!==1||!canPull()||(pull.d<12&&dx>Math.abs(dy))){pull=null;pullShow();return;}   // a box, the page moved on, a sync began, or a swipe sideways
+    pull.d=Math.max(0,dy);pull.armed=pull.d>=PULL;pullShow();},{passive:true});
+  addEventListener('touchend',function(){pullEnd(true);},{passive:true});
+  addEventListener('touchcancel',function(){pullEnd(false);},{passive:true});}
+
+/* ---------- a finger sideways turns the page (2.29.0) ----------
+   The block itself is the one of the status pages. Tests is the last page of the bar: to the right it goes to Days, to the
+   left it only gives a little. A record (or the tools) typed and not saved holds the page, with a word about it: leaving
+   loses it, and a finger does that more easily than a tap. The bar goes on leading away at once. */
+var unsaved={record:false,tools:false};
+function swipeBar(){return document.querySelector('.appnav');}
+function swipeEls(){return [].slice.call(document.querySelector('main.wrap').children);}
+function swipeFree(){return !!AKEY&&!!DOC&&!document.body.classList.contains('set')&&!document.querySelector('.scrim.on,.busy.on');}
+function swipeHold(){return unsaved.record?'The record is not saved yet. Save it first, or leave with the bar below.':unsaved.tools?'The tools are not saved yet. Save them first, or leave with the bar below.':'';}
+function swipeHide(){}
+function swipeWait(on){$('busyMsg').textContent='Loading…';$('busy').classList.toggle('on',on);}
+function wireUnsaved(){['record','tools'].forEach(function(k){['input','change'].forEach(function(ev){$('tab-'+k).addEventListener(ev,function(){unsaved[k]=true;});});});
+  $('tab-record').addEventListener('click',function(e){if(e.target.dataset.del!==undefined)unsaved.record=true;});
+  $('tab-tools').addEventListener('click',function(e){if(e.target.id==='tAdd'||e.target.dataset.tdel!==undefined)unsaved.tools=true;});}
+/* >>> swipe: a finger sideways, the next page of the bar or the one before (2.29.0). One block for both page files:
+   tools/make_tests.py copies it into Tests, which has its own swipeBar, swipeEls, swipeFree, swipeHold, swipeHide and swipeWait. */
+// The page follows the finger; let go far enough, or with a flick, it leaves and the next one comes in beside it. At either
+// end of the bar it only gives a little. Up and down stays the page's own (touch-action). On a chart a finger that slides
+// reads the values, and only a quick flick turns the page. A table that scrolls sideways keeps its finger until it stands at
+// its end. A finger that comes down at the very edge is the browser's. It does what a tap in the bar does, nothing more.
+// Taken from Home Sentinel 6.3.0, where it was tried on the iPhone. New here: Tests is a file of its own, so the page
+// leaves while the other file loads, and that one comes in (swipeIn) once it has something to show.
+const SWIPE = 90, SWIPE_EDGE = 20, FLICK_MS = 260, FLICK = 50;       // px: how far a slow finger must go; how close to the edge is the browser's; what is a flick on a chart
+let swipe = null, swipeGone = null;      // swipe: {el, x, y, on, d, v, t, chart, room} while one finger is down that may turn the page; swipeGone: the page's own link in the bar once another file loads
+const canSwipe = () => !swipeGone && swipeFree() && !(window.visualViewport && visualViewport.scale > 1.01);
+const beside = dir => { const all = [...swipeBar().querySelectorAll('a')], i = all.findIndex(a => a.classList.contains('on')); return i < 0 ? null : all[i + dir] || null };
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+const slide = (el, from, to, ms) => el.animate([{transform: 'translateX(' + from + 'px)'}, {transform: 'translateX(' + to + 'px)'}], {duration: ms, easing: 'cubic-bezier(.22,.7,.3,1)', fill: 'backwards'});
+const swipeShow = x => swipeEls().forEach(el => { el.style.transform = x ? 'translateX(' + x.toFixed(1) + 'px)' : '' });
+const swipeMark = to => swipeBar().querySelectorAll('a').forEach(a => a.classList.toggle('on', a === to));
+function swipeTo(to, dir, d) {
+  const W = innerWidth, still = calm();
+  swipeHide();
+  if (!to.dataset.tab) {        // the other file: this page leaves while that one loads
+    try { sessionStorage.setItem('solar.turn', JSON.stringify([dir, Date.now()])) } catch (e) {}
+    swipeGone = swipeBar().querySelector('a.on'); swipeMark(to);
+    if (!still) { const els = swipeEls(); swipeShow(-dir * W); els.forEach(el => slide(el, d, -dir * W, 260)) }
+    setTimeout(() => { if (swipeGone) swipeWait(true) }, 450);      // a slow connection: the spinning wheel, not an empty page
+    location.href = to.href; return;
+  }
+  // The page that leaves is a picture of itself: a copy after everything else in the document, so that every name still
+  // finds the real one, gone when it is out of sight.
+  const sec = swipeEls()[0], was = sec.getBoundingClientRect(), old = still ? null : sec.cloneNode(true);
+  document.querySelectorAll('.leaving').forEach(x => x.remove());
+  swipeShow(0); setTab(to.dataset.tab, true); scrollTo(0, 0);
+  if (still) return;
+  const now = swipeEls()[0], under = Math.max(0, now.getBoundingClientRect().top - was.top);      // scrolled down: what stood higher than the page begins does not pass over the top bar
+  // the fades of its pictures are found by name too, and the real ones are now in a hidden page, where they paint nothing
+  const names = [...old.querySelectorAll('svg [id]')].map(e => e.id);
+  if (names.length) old.querySelectorAll('svg').forEach(v => { v.innerHTML = names.reduce((h, q) => h.split('id="' + q + '"').join('id="' + q + '-go"').split('#' + q + ')').join('#' + q + '-go)').split('"#' + q + '"').join('"#' + q + '-go"'), v.innerHTML) });
+  old.removeAttribute('data-sec'); old.classList.add('leaving'); old.inert = true; old.setAttribute('aria-hidden', 'true');
+  old.style.cssText = 'left:' + (was.left - d) + 'px;top:' + was.top + 'px;width:' + was.width + 'px;clip-path:inset(' + under + 'px -40px -40px -40px)';
+  document.body.append(old);
+  slide(now, d + dir * W, 0, 260);
+  const gone = slide(old, d, -dir * W, 260); gone.onfinish = gone.oncancel = () => old.remove();
+}
+function swipeEnd(go) {
+  const s = swipe; if (!s) return;
+  swipe = null; ['touchmove', 'touchend', 'touchcancel'].forEach((k, i) => s.el.removeEventListener(k, [swipeMove, swipeUp, swipeStop][i]));
+  if (!s.on) return;
+  const dir = s.d < 0 ? 1 : -1, next = beside(dir), hold = next && swipeHold(), to = hold ? null : next;
+  const flick = s.chart ? Date.now() - s.chart < FLICK_MS && Math.abs(s.d) >= FLICK : Math.abs(s.d) >= SWIPE || (Date.now() - s.t < 90 && s.v * s.d > 0 && Math.abs(s.v) > .35 && Math.abs(s.d) > 30);
+  if (go && flick && canSwipe()) { if (to) { swipeTo(to, dir, s.chart ? 0 : s.d); return } if (hold) toast(hold, 5000) }
+  if (s.chart) return;         // the page stood still under the finger
+  swipeShow(0);
+  if (!calm()) swipeEls().forEach(el => slide(el, to ? s.d : s.d * .2, 0, 180));
+}
+const swipeUp = () => swipeEnd(true), swipeStop = () => swipeEnd(false);
+function swipeMove(e) {
+  if (!swipe) return;
+  const t = e.touches[0], d = t.clientX - swipe.x, dy = t.clientY - swipe.y, now = Date.now();
+  if (e.touches.length !== 1 || !canSwipe()) { swipeEnd(false); return }
+  if (!swipe.on) {
+    if (Math.hypot(d, dy) < 10) return;
+    if (Math.abs(d) < 1.4 * Math.abs(dy) || swipe.room[d > 0 ? 0 : 1]) { swipeEnd(false); return }      // up or down, or neither: the page's own; or the table still has a way to go
+    swipe.on = true;
+  }
+  if (now > swipe.t) swipe.v = (d - swipe.d) / (now - swipe.t);
+  swipe.d = d; swipe.t = now;
+  if (!swipe.chart && !calm()) swipeShow(beside(d < 0 ? 1 : -1) && !swipeHold() ? d : d * .2);
+}
+addEventListener('touchstart', e => {
+  if (swipe) { swipeEnd(false); return }      // a second finger came down
+  const t = e.touches[0], el = e.target;
+  if (e.touches.length !== 1 || !el.closest || !canSwipe() || t.clientX < SWIPE_EDGE || t.clientX > innerWidth - SWIPE_EDGE) return;
+  if (el.closest('nav,input,select,textarea')) return;
+  const box = el.closest('.scroll');
+  swipe = {el, x: t.clientX, y: t.clientY, on: false, d: 0, v: 0, t: Date.now(), chart: el.closest('.ch') ? Date.now() : 0, room: box ? [box.scrollLeft > 1, box.scrollLeft < box.scrollWidth - box.clientWidth - 1] : [false, false]};
+  // on the element itself: new readings can replace it under the finger, and then nothing of it reaches the window any more
+  el.addEventListener('touchmove', swipeMove, {passive: true}); el.addEventListener('touchend', swipeUp, {passive: true}); el.addEventListener('touchcancel', swipeStop, {passive: true});
+}, {passive: true});
+if (window.visualViewport) visualViewport.addEventListener('resize', () => document.documentElement.classList.toggle('zoomed', visualViewport.scale > 1.01));      // a page made larger with two fingers is moved about in every direction
+// Come from the other file with a finger: hidden (class turning, set in <head>) until there is something to show, then in from that side.
+let swipeFrom = 0;
+try { const v = JSON.parse(sessionStorage.getItem('solar.turn')); sessionStorage.removeItem('solar.turn'); if (v && Date.now() - v[1] < 15000 && !calm()) swipeFrom = v[0] } catch (e) {}
+function swipeIn(show) { const dir = swipeFrom; swipeFrom = 0; document.documentElement.classList.remove('turning'); if (dir && show) swipeEls().forEach(el => slide(el, dir * innerWidth, 0, 260)) }
+if (swipeFrom) setTimeout(() => swipeIn(false), 8000); else swipeIn(false);
+addEventListener('pageshow', e => { if (e.persisted && swipeGone) { swipeMark(swipeGone); swipeGone = null; swipeShow(0); swipeWait(false) } });      // back with the browser's own gesture: as it was
+/* <<< swipe */
+
+/* ---------- Settings, behind the gear (2.23.0) ----------
+   What stood at the end of the page until 2.22.0 (the record count and the sync state, version history, the manual,
+   Lock this device) is a page of its own, as on the status pages and in Home Sentinel. One button in the top bar goes
+   there and back: a gear on the sections, an arrow back on Settings. */
+var GEAR='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width=".4" stroke-linejoin="round" aria-hidden="true"><path d="M13.03 11.78L15.02 11.20L15.89 13.63L13.98 14.44L13.91 15.90L15.73 16.90L14.63 19.23L12.70 18.45L11.62 19.43L12.20 21.42L9.77 22.29L8.96 20.38L7.50 20.31L6.50 22.13L4.17 21.03L4.95 19.10L3.97 18.02L1.98 18.60L1.11 16.17L3.02 15.36L3.09 13.90L1.27 12.90L2.37 10.57L4.30 11.35L5.38 10.37L4.80 8.38L7.23 7.51L8.04 9.42L9.50 9.49L10.50 7.67L12.83 8.77L12.05 10.70zM10.80 14.90a2.3 2.3 0 1 0 -4.60 0a2.3 2.3 0 1 0 4.60 0z"/><path d="M16.40 9.30L15.17 10.30L13.74 8.72L14.86 7.59L14.60 6.42L13.12 5.85L13.78 3.82L15.31 4.22L16.20 3.42L15.95 1.85L18.04 1.40L18.45 2.93L19.60 3.30L20.83 2.30L22.26 3.88L21.14 5.01L21.40 6.18L22.88 6.75L22.22 8.78L20.69 8.38L19.80 9.18L20.05 10.75L17.96 11.20L17.55 9.67zM19.35 6.30a1.35 1.35 0 1 0 -2.70 0a1.35 1.35 0 1 0 2.70 0z"/></svg>';
+var BACK='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>';
+function showSet(on){document.body.classList.toggle('set',on);var g=$('gearBtn'),say=on?'Back':'Settings';g.innerHTML=on?BACK:GEAR;g.title=say;g.setAttribute('aria-label',say);}
+// Settings of the status pages has a link here, tests.html#settings (2.27.0): then it opens at once, and the arrow leads back there.
+var fromSet=location.hash==='#settings';
+function wireGear(){showSet(fromSet);$('gearBtn').addEventListener('click',function(){
+  if(fromSet&&document.body.classList.contains('set')){location.href=document.querySelector('.appnav a[href$="#now"]').href.replace('#now','#settings');return;}
+  showSet(!document.body.classList.contains('set'));scrollTo(0,0);});}
+
+function themeBtn(){var v=window.solarTheme?solarTheme.get():'auto',b=$('themeBtn');b.textContent={auto:'◐',dark:'☾',light:'☀'}[v];b.title='Theme: '+{auto:'automatic (follows this device)',dark:'dark',light:'light'}[v];}
+function wireSync(){
+  themeBtn();
+  wirePull();
+  wireUnsaved();
+  wireGear();
+  $('themeBtn').addEventListener('click',function(){if(!window.solarTheme)return;var o=['auto','dark','light'],n=o[(o.indexOf(solarTheme.get())+1)%3];solarTheme.set(n);themeBtn();toast('Theme: '+{auto:'automatic (follows this device)',dark:'dark',light:'light'}[n]+'. Remembered on this device.');});
+  $('syncBtn').addEventListener('click',function(){sync(true);});
+  $('syncNow').addEventListener('click',function(){sync(true);});
+  $('tokSave').addEventListener('click',function(){var v=$('ghTok').value.trim();if(!v){toast('Paste the token first.');$('ghTok').focus();return;}
+    ls(GKEY,v);$('ghTok').value='';syncErr='';sync(true);});
+  $('tokCopy').addEventListener('click',function(){var t=ls(GKEY);if(!t){toast('No token on this device to copy.');return;}
+    var done=function(){toast('Token copied. Paste it in the other browser or app (Settings › Sync and backup).',6000);};
+    var fallback=function(){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);
+      var ok=false;try{ok=document.execCommand('copy');}catch(e){}document.body.removeChild(a);ok?done():toast('This browser would not copy. Paste the token from where you saved it.');};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fallback);else fallback();});
+  $('tokDel').addEventListener('click',function(){ls(GKEY,null);lastSync=null;syncErr='';setSync();toast('Token removed from this device.');});
+  // a locked device gets no more messages: its push service tells the collector (3.0.0)
+  $('lockBtn').addEventListener('click',function(){ls(KKEY,null);ls('solar.notify',null);var end=function(){location.reload();};setTimeout(end,1500);
+    try{navigator.serviceWorker.getRegistration().then(function(r){return r&&r.pushManager?r.pushManager.getSubscription():null;}).then(function(s){return s&&s.unsubscribe();}).then(end,end);}catch(e){end();}});
+  // a tap on a message opens the page it is about
+  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&typeof e.data.go==='string')location.href=document.querySelector('.appnav a[href$="#now"]').href.replace('#now','#'+e.data.go);});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&AKEY&&ls(GKEY))sync(false);});
+  setInterval(function(){if(!document.hidden&&AKEY&&ls(GKEY))sync(false);},5*60000);
+  setInterval(function(){if(!syncing)setSync();},60000);
+  window.addEventListener('online',function(){if(AKEY&&ls(GKEY))sync(false);});
+  // the copy kept on the device for use without a connection (sw.js)
+  if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(function(){});}
+
+async function start(){
+  wireSync();
+  if(location.protocol==='file:'){modal('<h2>Master copy</h2><p>This is the copy kept in Dropbox. Open the live page at <a href="https://4cgzzrsjs9-lang.github.io/solar-dash/tests.html">4cgzzrsjs9-lang.github.io/solar-dash/tests.html</a>.</p>');return;}
+  if(!window.crypto||!crypto.subtle||!window.CompressionStream){modal('<h2>Browser too old</h2><p>This browser cannot encrypt the records. Please update it (Safari 16.4 or later, or a current Chrome).</p>');return;}
+  $('busyMsg').textContent='Loading…';$('busy').classList.add('on');
+  var enc=await kdfParams(),ask='';AKEY=await keyFromStore();
+  if(AKEY&&enc&&!await opens(AKEY,enc)){AKEY=null;ls(KKEY,null);ask='The saved key no longer opens the data (was the passphrase changed?). Enter it again.';}
+  $('busy').classList.remove('on');
+  if(!AKEY){swipeIn(false);AKEY=await askKey(ask);}
+  $('busy').classList.add('on');
+  var env=ls(LKEY),doc=null;
+  if(env){try{doc=await decryptDoc(JSON.parse(env));}catch(e){var kept=aside();if(kept.indexOf(env)<0){kept.push(env);ls(LKEY+'.unreadable',JSON.stringify(kept.slice(-5)));}   // set aside, never overwritten blindly
+    toast('The records saved on this device were encrypted with another passphrase and cannot be opened with this one. A copy is kept on the device; loading from GitHub.',9000);}}
+  if(!doc&&ls(GKEY)){try{var r=await fetchRemote();if(r.doc){doc=r.doc;lastSync=Date.now();}}catch(e){syncErr=netErr(e);}}
+  if(!doc)doc={v:1,recs:SEED.map(function(r){return Object.assign({mt:1},r);}),tools:TOOLS_DEFAULT.map(function(t){return Object.assign({},t);}),tools_mt:1,deleted:{}};
+  if(!doc.deleted)doc.deleted={};
+  // a copy set aside earlier because it could not be opened: if this key opens it, its records come back
+  var set=aside(),left=[];
+  for(var i=0;i<set.length;i++){try{doc=mergeDocs(doc,await decryptDoc(JSON.parse(set[i])));}catch(e){left.push(set[i]);}}
+  if(set.length)ls(LKEY+'.unreadable',left.length?JSON.stringify(left):null);
+  DOC=doc;await saveLocal();
+  load();loadTools();renderHead();renderList();
+  $('busy').classList.remove('on');setSync();swipeIn(true);
+  if(ls(GKEY))sync(false);}
+
+/* ---------- UI helpers ---------- */
+var $=function(id){return document.getElementById(id);};
+function busy(msg,fn){$('busyMsg').textContent=msg;$('busy').classList.add('on');setTimeout(function(){try{fn();}finally{$('busy').classList.remove('on');}},350);}
+var tt;function toast(m,ms){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on');},ms||Math.max(2600,m.length*55));}
+function modal(html){$('modal').innerHTML=html;$('scrim').classList.add('on');}
+function closeModal(){$('scrim').classList.remove('on');}
+$('scrim').addEventListener('click',function(e){if(e.target.id==='scrim'||e.target.dataset.close!==undefined)closeModal();});
+function manualUrl(){return MANUAL_FILE;}
+$('manualLink').href=manualUrl();
+
+function go(t){if(t==='manual'){location.href=manualUrl();return;}
+  document.querySelectorAll('section.tab').forEach(function(s){s.classList.toggle('on',s.id==='tab-'+t);});
+  document.querySelectorAll('[data-go]').forEach(function(a){a.classList.toggle('on',a.dataset.go===t);});
+  if(t==='results')renderList();if(t==='tools')renderTools();window.scrollTo(0,0);}
+document.querySelectorAll('[data-go]').forEach(function(a){a.addEventListener('click',function(){go(a.dataset.go);});});
+
+function fillChem(sel){sel.innerHTML=Object.keys(CHEM).map(function(k){return '<option value="'+k+'">'+CHEM[k].n+'</option>';}).join('');}
+fillChem($('pChem'));fillChem($('rChem'));
+$('pRate').innerHTML=RATES.map(function(r){return '<option value="'+r[0]+'">'+r[1]+'</option>';}).join('');
+
+/* ---------- PLAN ---------- */
+var pType='capacity';
+document.querySelectorAll('#pType button').forEach(function(b){b.addEventListener('click',function(){pType=b.dataset.v;document.querySelectorAll('#pType button').forEach(function(x){x.setAttribute('aria-pressed',x===b);});planUI();});});
+['pChem','pV','pAh','pCells','pRate','pCust','pAdV','pAdA','pSP','pSVmp','pSVoc','pSIsc'].forEach(function(id){$(id).addEventListener('input',function(){if(id==='pChem'||id==='pV'){$('pCells').value='';if(id==='pChem')defaultRate();}plan();});});
+function defaultRate(){var c=CHEM[$('pChem').value];$('pRate').value=c.fam==='lead'?'C20':'C5';}
+function planUI(){var bat=pType==='capacity'||pType==='ir';
+  $('pBatt').classList.toggle('hide',!bat);$('pAd').classList.toggle('hide',pType!=='adapter');$('pSol').classList.toggle('hide',pType!=='solar');
+  $('pRateL').classList.toggle('hide',pType==='ir');$('pInTitle').textContent=bat?'Battery':pType==='adapter'?'Adapter (from its label)':'Panel (from its label)';plan();}
+function kpi(l,v,h){return '<div class="kpi"><div class="lab">'+l+'</div><div class="val">'+v+'</div>'+(h?'<div class="hint">'+h+'</div>':'')+'</div>';}
+var planState={};
+function plan(){
+  var out='',warn='',steps=[],bands='';planState={type:pType};
+  if(pType==='capacity'||pType==='ir'){
+    var ck=$('pChem').value,c=CHEM[ck],V=num($('pV').value),ah=num($('pAh').value);
+    var cells=num($('pCells').value)||cellsFor(ck,V);if(!$('pCells').value&&cells)$('pCells').placeholder=cells;
+    $('pCellNote').textContent=cells?(cells+' cells × '+c.cell+' V nominal. '+(c.fam==='li'?'"20 V max" packs are 18 V nominal (5 cells).':c.fam==='lfp'?'12 V LiFePO4 = 4 cells (12.8 V).':'')):'';
+    if(!c||!V||!ah||!cells){$('pOut').innerHTML='<p class="note">Enter voltage and capacity.</p>';$('pWarn').innerHTML='';$('pSteps').innerHTML='';$('pBands').innerHTML='';return;}
+    var cut=nice(c.cut*cells),vmax=c.full*cells,rest=c.rest*cells;
+    var hot=45;
+    if(pType==='capacity'){
+      var rk=$('pRate').value;$('pCustL').classList.toggle('hide',rk!=='custom');
+      var I=rk==='custom'?num($('pCust').value):ah/RATES.filter(function(r){return r[0]===rk;})[0][2];I=nice(I);
+      var f=rateFactor(ck,ah,I),exp=ah*f,hrs=exp/I,pw=I*vmax;
+      planState=Object.assign(planState,{chem:ck,v:V,ah:ah,cells:cells,i:I,cut:cut});
+      out+=kpi('Mode','CC','constant current')+kpi('Current',trim(I)+' <small>A</small>',rk==='custom'?'custom':RATES.filter(function(r){return r[0]===rk;})[0][1])+kpi('Cutoff',trim(cut)+' <small>V</small>',trim(c.cut)+' V per cell')
+        +kpi('Run time if healthy','≈ '+(hrs>=1?fmt(hrs,1)+' <small>h</small>':fmt(hrs*60,0)+' <small>min</small>'),'expected '+fmt(exp,exp<10?2:1)+' Ah')+kpi('Load power',fmt(pw,1)+' <small>W</small>','max 150 W')+kpi('Stop if hotter than',hot+' <small>°C</small>','tape the ETS probe on');
+      if(pw>DL24_W)warn+='<div class="alert">That is more than the DL24\'s 150 W. Use at most '+trim(nice(140/vmax))+' A (about '+fmt(exp/(140/vmax),1)+' h).</div>';
+      if(c.fam==='lead'&&I>ah/20*1.05)warn+='<div class="warn">Lead-acid gives less capacity above C20, so the verdict compares with about '+fmt(exp,1)+' Ah expected at this rate, not the full '+trim(ah)+' Ah.</div>';
+      if(I<0.05)warn+='<div class="warn">Very low current: the DL24 is less accurate below about 0.05 A.</div>';
+      steps=c.fam==='lead'?[
+        'Charge fully (smart charger: 12V mode for flooded/gel, AGM mode for AGM), then rest at least 12 h. A full 12 V battery rests at about '+fmt(rest,1)+' V.',
+        'Connect the thick leads to the posts and the thin sense wires straight onto the posts too.',
+        'Set CC '+trim(I)+' A and the cutoff '+trim(cut)+' V before pressing Start.',
+        'Note the voltage after 5 s and after a few minutes. If it falls to the cutoff within seconds, stop: it is a quick-screen fail.',
+        'When it stops, read Cap, Ene and Tim from the completion report. The counters are cumulative if you restart.',
+        'Recharge straight away: lead-acid left flat sulphates quickly.']:[
+        'Charge fully on the proper charger, then rest about 1 h. Full rest voltage about '+fmt(rest,1)+' V ('+trim(c.rest)+' V per cell).',
+        c.fam==='li'?'Clip only to + and − (not the middle temperature contact). Keep the clips apart.':'Connect through the BMS terminals; make sure the BMS is on.',
+        'Set CC '+trim(I)+' A and the cutoff '+trim(cut)+' V before pressing Start. Never go lower: '+(c.fam==='li'?'tool packs often have no discharge protection inside.':'the BMS cutting out first gives a false result.'),
+        'Tape the temperature probe to the pack and stop above '+hot+' °C.',
+        'Read Cap, Ene and Tim from the completion report.',
+        'Recharge after the test: lithium should not be stored empty.'];
+      var lab=c.fam==='lead'?'lead':c.fam;
+      bands='<tr><td><span class="chip good">Good</span></td><td>≥ 80 % of expected ('+fmt(exp*.8,exp<10?2:1)+' Ah or more)</td><td>'+verdictText(lab,'good')+'</td></tr>'
+        +'<tr><td><span class="chip worn">Worn</span></td><td>50–80 % ('+fmt(exp*.5,exp<10?2:1)+'–'+fmt(exp*.8,exp<10?2:1)+' Ah)</td><td>'+verdictText(lab,'worn')+'</td></tr>'
+        +'<tr><td><span class="chip bad">Replace</span></td><td>under 50 %</td><td>'+verdictText(lab,'bad')+'</td></tr>';
+    } else {
+      var st=irSteps(ck,ah,cells),base=irBase(ck,ah,cells);
+      planState=Object.assign(planState,{chem:ck,v:V,ah:ah,cells:cells,ilo:st[0],ihi:st[1],cut:cut});
+      out+=kpi('Mode','CC','two short steps')+kpi('Step 1',trim(st[0])+' <small>A</small>','30 s, read the voltage')+kpi('Step 2',trim(st[1])+' <small>A</small>','10 s, read the voltage')
+        +kpi('Cutoff',trim(cut)+' <small>V</small>','protects the battery')+kpi('Healthy IR','≈ '+fmt(base,base<10?1:0)+' <small>mΩ</small>','for this size and type');
+      steps=['Battery charged and rested ('+(c.fam==='lead'?'12 h':'1 h')+'). Note the rest voltage.',
+        'Sense wires straight on the posts / terminals.',
+        'CC '+trim(st[0])+' A for about 30 s: write down the voltage.',
+        'CC '+trim(st[1])+' A for about 10 s: write down the voltage, then stop.',
+        'IR = (voltage at step 1 − voltage at step 2) ÷ ('+trim(st[1])+' − '+trim(st[0])+'). Read BAT RES only at step 2, never at the low current.',
+        'If the voltage drops to the cutoff within seconds at either step, the battery is dead: no need for a capacity test.'];
+      bands='<tr><td><span class="chip good">Good</span></td><td>up to '+fmt(base*1.5,base<10?1:0)+' mΩ</td><td>Worth a full capacity test.</td></tr>'
+        +'<tr><td><span class="chip worn">Worn</span></td><td>'+fmt(base*1.5,base<10?1:0)+'–'+fmt(base*3,0)+' mΩ</td><td>Sags under load. Capacity test to decide.</td></tr>'
+        +'<tr><td><span class="chip bad">Replace</span></td><td>over '+fmt(base*3,0)+' mΩ, or collapses to the cutoff</td><td>'+verdictText(c.fam==='lead'?'lead':c.fam,'bad')+'</td></tr>';
+    }
+  } else if(pType==='adapter'){
+    $('pCellNote').textContent='';
+    var aV=num($('pAdV').value),aA=num($('pAdA').value);
+    if(!aV||!aA){$('pOut').innerHTML='<p class="note">Enter the rated voltage and current from the label.</p>';return;}
+    var stp=[0.1,aA/3,aA*2/3,aA].map(function(x,i){return i===0||i===3?nice(x):(aA>=0.5?Math.max(0.05,Math.round(x*20)/20):nice(x));}).filter(function(x,i,a){return a.indexOf(x)===i;});
+    planState=Object.assign(planState,{adv:aV,ada:aA,steps:stp.map(function(i){return {i:i,v:''};})});
+    out+=kpi('Mode','CC','step the current up')+kpi('Steps',stp.map(trim).join(' → ')+' <small>A</small>','1 min each')+kpi('Cutoff',trim(nice(aV*.8))+' <small>V</small>','stops if it collapses')
+      +kpi('Good at rated','≥ '+fmt(aV*.95,2)+' <small>V</small>','95 % of rated')+kpi('Load power',fmt(aV*aA,1)+' <small>W</small>','max 150 W');
+    if(aV*aA>DL24_W)warn+='<div class="alert">More than the DL24\'s 150 W: test only up to '+trim(nice(140/aV))+' A.</div>';
+    steps=['Reset the counters, set the cutoff to '+trim(nice(aV*.8))+' V (it is easy to leave it at 0 V).',
+      aV<=5.5?'Plug the adapter into the DL24 USB board with the cable you normally use.':'Connect the adapter output to the DL24 terminals (check polarity).',
+      'Step through '+stp.map(trim).join(', ')+' A, about 1 minute each, and write down the voltage at each step.',
+      'Hold the rated '+trim(aA)+' A for 10–15 minutes: the voltage should stay steady and the adapter warm, not too hot to touch.',
+      'If it sags, repeat the top step with a short, thick cable to separate cable from adapter.'];
+    bands='<tr><td><span class="chip good">Good</span></td><td>≥ '+fmt(aV*.95,2)+' V at '+trim(aA)+' A</td><td>Holds its voltage at rated current.</td></tr>'
+      +'<tr><td><span class="chip worn">Marginal</span></td><td>'+fmt(aV*.9,2)+'–'+fmt(aV*.95,2)+' V</td><td>Most devices work; some reboot or warn of low power.</td></tr>'
+      +'<tr><td><span class="chip bad">Replace</span></td><td>under '+fmt(aV*.9,2)+' V, cuts out, or very hot</td><td>Replace it.</td></tr>';
+  } else {
+    $('pCellNote').textContent='';
+    var P=num($('pSP').value),vmp=num($('pSVmp').value),voc=num($('pSVoc').value),isc=num($('pSIsc').value);
+    if(!vmp||!voc){$('pOut').innerHTML='<p class="note">Enter Vmp and Voc from the panel label.</p>';return;}
+    var vs=[];for(var x=Math.round(vmp*0.75*2)/2;x<voc-0.4;x+=0.5)vs.push(nice(x));
+    planState=Object.assign(planState,{sp:P,svmp:vmp,svoc:voc,sisc:isc,pts:vs.map(function(v){return {v:v,i:''};})});
+    out+=kpi('Mode','CV','constant voltage')+kpi('Sweep',trim(vs[0])+' → '+trim(vs[vs.length-1])+' <small>V</small>','0.5 V steps, '+vs.length+' points')+kpi('Start at Vmp',trim(vmp)+' <small>V</small>','then sweep around it')
+      +kpi('Rated power',(P?trim(P):'–')+' <small>W</small>','in full sun, 25 °C cell');
+    if(P&&P>DL24_W)warn+='<div class="alert">The panel can give more than the DL24\'s 150 W in strong sun. Test one panel at a time, and in winter or diffuse light; the DL24 limits itself at 150 W, so a capped reading is not the panel\'s real maximum.</div>';
+    warn+='<div class="warn">Use CV only on a source that limits its own current, like a panel. Never on a battery or a regulated supply.</div>';
+    steps=['Disconnect the panel from the charge controller (cover it or do it in shade while you swap the leads).',
+      'Connect the panel to the DL24 input, check polarity. Read the no-load voltage (close to Voc).',
+      'Set CV '+trim(vmp)+' V and press Start. Read current and power.',
+      'Step the voltage from '+trim(vs[0])+' to '+trim(vs[vs.length-1])+' V in 0.5 V steps, writing down the current at each point.',
+      'Do it quickly (light changes), and note the sky: sun, haze, cloud, shade.',
+      'Reconnect the panel to the controller.'];
+    bands='<tr><td><span class="chip info">Info</span></td><td>Maximum power point</td><td>No pass/fail: output depends on the light. Compare panels, or before and after cleaning, under the same sky.</td></tr>';
+  }
+  $('pOut').innerHTML=out;$('pWarn').innerHTML=warn;$('pSteps').innerHTML=steps.map(function(s){return '<li>'+s+'</li>';}).join('');$('pBands').innerHTML=bands;
+}
+$('pToRec').addEventListener('click',function(){var s=planState;var r={type:s.type,status:'running',date:today()};
+  ['chem','v','ah','cells','i','cut','ilo','ihi','adv','ada','steps','sp','svmp','svoc','sisc','pts'].forEach(function(k){if(s[k]!==undefined)r[k]=s[k];});
+  if(r.type!=='capacity')r.status='done';
+  editRec(r,true);go('record');toast('Settings copied. Add the item name and results.');});
+
+/* ---------- RECORD ---------- */
+var cur=null;
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+var FMAP={rDate:'date',rItem:'item',rType:'type',rStatus:'status',rChem:'chem',rV:'v',rAh:'ah',rCells:'cells',rI:'i',rCut:'cut',rCap:'cap',rWh:'wh',rTime:'time',rRest:'rest',rTemp:'temp',rBatRes:'batres',rIlo:'ilo',rVlo:'vlo',rIhi:'ihi',rVhi:'vhi',rAdV:'adv',rAdA:'ada',rSP:'sp',rSVmp:'svmp',rSVoc:'svoc',rSIsc:'sisc',rNotes:'notes',rOver:'over',rRecycled:'recycled'};
+function rowHtml(a,b,ka,kb){return '<tr><td><input type="text" inputmode="decimal" data-n="1" autocomplete="off" data-k="'+ka+'" value="'+esc(a)+'"></td><td><input type="text" inputmode="decimal" data-n="1" autocomplete="off" data-k="'+kb+'" value="'+esc(b)+'"></td><td><button class="btn ghost small" type="button" data-del aria-label="Remove row">✕</button></td></tr>';}
+function setRows(tb,list,ka,kb){tb.innerHTML=(list&&list.length?list:[{}]).map(function(s){return rowHtml(s[ka]==null?'':s[ka],s[kb]==null?'':s[kb],ka,kb);}).join('');}
+function getRows(tb,ka,kb){return Array.prototype.map.call(tb.querySelectorAll('tr'),function(tr){var o={};o[ka]=tr.querySelector('[data-k="'+ka+'"]').value;o[kb]=tr.querySelector('[data-k="'+kb+'"]').value;return o;}).filter(function(o){return o[ka]!==''||o[kb]!=='';});}
+function editRec(r,isNew){
+  unsaved.record=!!isNew&&Object.keys(r).length>0;cur={id:isNew?null:r.id};
+  Object.keys(FMAP).forEach(function(id){var v=r[FMAP[id]];$(id).value=v==null?'':v;});
+  if(!r.date)$('rDate').value=today();if(!r.type)$('rType').value='capacity';if(!r.status)$('rStatus').value='done';if(!r.chem)$('rChem').value='sla';
+  setRows($('rAdRows'),r.steps,'i','v');setRows($('rSolRows'),r.pts,'v','i');
+  $('rIrDet').open=r.type==='ir'||r.ilo!=null;
+  $('rTitle').textContent=isNew?'New record':'Edit record';
+  $('rDel').classList.toggle('hide',isNew);$('rDup').classList.toggle('hide',isNew);$('rRecycle').classList.toggle('hide',isNew);
+  recUI();}
+function readForm(){var r={};Object.keys(FMAP).forEach(function(id){var v=$(id).value;if(v!=='')r[FMAP[id]]=($(id).type==='number'||$(id).dataset.n)?num(v):v;});
+  if(r.type==='adapter')r.steps=getRows($('rAdRows'),'i','v');if(r.type==='solar')r.pts=getRows($('rSolRows'),'v','i');return r;}
+function recUI(){var t=$('rType').value,bat=t==='capacity'||t==='ir';
+  $('rBattBox').classList.toggle('hide',!bat);$('rCapBox').classList.toggle('hide',t!=='capacity');$('rIrBox').classList.toggle('hide',!bat);
+  $('rAdBox').classList.toggle('hide',t!=='adapter');$('rSolBox').classList.toggle('hide',t!=='solar');
+  if(t==='ir')$('rIrDet').open=true;
+  if(!$('rCells').value){var c=cellsFor($('rChem').value,num($('rV').value));$('rCells').placeholder=c||'';}
+  live();}
+function live(){var r=readForm();var o=calc(r);var h='<div class="verdict">'+chip(o)+'<span class="msg">'+esc(o.msg)+'</span></div>';
+  if(o.lines.length)h+='<div class="kpis">'+o.lines.map(function(l){return kpi(esc(l[0]),esc(l[1]),esc(l[2]));}).join('')+'</div>';
+  h+=chart(o.chart);h+=fitTable(r,o);$('rCalc').innerHTML=h;goneUI();}
+$('tab-record').addEventListener('input',function(e){if(e.target.id==='rType'||e.target.id==='rChem'||e.target.id==='rV')recUI();else live();});
+$('tab-record').addEventListener('change',function(e){if(e.target.tagName==='SELECT')recUI();});
+$('tab-record').addEventListener('click',function(e){if(e.target.dataset.del!==undefined){var tb=e.target.closest('tbody');e.target.closest('tr').remove();if(!tb.children.length)tb.insertAdjacentHTML('beforeend',tb.id==='rAdRows'?rowHtml('','','i','v'):rowHtml('','','v','i'));live();}});
+$('rAdAdd').addEventListener('click',function(){$('rAdRows').insertAdjacentHTML('beforeend',rowHtml('','','i','v'));});
+$('rSolAdd').addEventListener('click',function(){$('rSolRows').insertAdjacentHTML('beforeend',rowHtml('','','v','i'));});
+$('rSave').addEventListener('click',function(){var r=readForm();if(!r.item){toast('Add the item name first.');$('rItem').focus();return;}
+  busy('Saving…',function(){if(cur&&cur.id){r.id=cur.id;var i=recs.findIndex(function(x){return x.id===cur.id;});recs[i]=r;}else{r.id=uid();recs.push(r);cur={id:r.id};}
+    var ok=store();if(ok)unsaved.record=false;renderHead();$('rTitle').textContent='Edit record';$('rDel').classList.remove('hide');$('rDup').classList.remove('hide');$('rRecycle').classList.remove('hide');goneUI();
+    var said=goneSay;goneSay='';toast(!ok?'Could not save in this browser. Export a backup.':said?said+r.item:'Saved: '+r.item);});});
+/* Recycled: the unit has been thrown away, the record stays. The date is an ordinary field of the record; the button fills in today and saves. */
+var goneSay='';
+function stamp(d){return '<span class="stamp" title="This unit has been thrown away. The record is kept.">Recycled'+(d?' '+esc(d):'')+'</span>';}
+function goneUI(){var d=$('rRecycled').value;$('rRecycle').textContent=d?'Undo recycled':'Mark as recycled';$('rStamp').innerHTML=d?stamp(d):'';}
+$('rRecycle').addEventListener('click',function(){var on=!$('rRecycled').value;$('rRecycled').value=on?today():'';goneSay=on?'Stamped Recycled, record kept: ':'Recycled stamp removed: ';goneUI();$('rSave').click();});
+$('rNew').addEventListener('click',function(){editRec({},true);});
+$('rDup').addEventListener('click',function(){var r=readForm();['cap','wh','time','temp','batres','vlo','vhi','over','recycled'].forEach(function(k){delete r[k];});
+  if(r.steps)r.steps=r.steps.map(function(s){return {i:s.i,v:''};});if(r.pts)r.pts=r.pts.map(function(s){return {v:s.v,i:''};});
+  r.date=today();r.status='running';r.notes='Retest. ';editRec(r,true);toast('Copy ready for a retest.');});
+$('rDel').addEventListener('click',function(){var r=recs.find(function(x){return x.id===cur.id;});if(!r)return;
+  modal('<h2>Delete this record?</h2><p>'+esc(r.item)+' · '+esc(r.date)+'</p><p class="note">This cannot be undone (unless you have a backup).</p><div class="actions" style="margin-top:14px"><button class="btn danger" id="cDel">Delete</button><button class="btn ghost" data-close>Cancel</button></div>');
+  $('cDel').addEventListener('click',function(){closeModal();busy('Deleting…',function(){recs=recs.filter(function(x){return x.id!==r.id;});store();renderHead();editRec({},true);go('results');toast('Deleted: '+r.item);});});});
+
+/* ---------- RESULTS ---------- */
+var sortK='date',sortD=-1;
+document.querySelectorAll('th.sort').forEach(function(th){th.addEventListener('click',function(){var k=th.dataset.k;if(sortK===k)sortD=-sortD;else{sortK=k;sortD=k==='date'||k==='pct'?-1:1;}renderList();});});
+['fQ','fType','fVer','fUse'].forEach(function(id){$(id).addEventListener('input',renderList);});
+var VORD={bad:0,worn:1,good:2,info:3};
+function renderList(){
+  var q=$('fQ').value.toLowerCase(),ft=$('fType').value,fv=$('fVer').value,fu=$('fUse').value;
+  var rows=recs.map(function(r){var o=calc(r);return {r:r,o:o,ver:o.run?'info':o.ver};}).filter(function(x){
+    if(ft&&x.r.type!==ft)return false;if(fv&&x.ver!==fv)return false;if(fu==='use'&&x.r.recycled)return false;if(fu==='gone'&&!x.r.recycled)return false;
+    if(q&&((x.r.item||'')+' '+(x.r.notes||'')).toLowerCase().indexOf(q)<0)return false;return true;});
+  rows.sort(function(a,b){var va,vb;if(sortK==='pct'){va=a.o.pct==null?-1:a.o.pct;vb=b.o.pct==null?-1:b.o.pct;}else if(sortK==='ver'){va=VORD[a.ver];vb=VORD[b.ver];}else{va=(a.r[sortK]||'').toString().toLowerCase();vb=(b.r[sortK]||'').toString().toLowerCase();}
+    return va<vb?-sortD:va>vb?sortD:0;});
+  document.querySelectorAll('th.sort').forEach(function(th){th.textContent=th.textContent.replace(/ [↑↓]$/,'')+(th.dataset.k===sortK?(sortD>0?' ↑':' ↓'):'');});
+  $('sRows').innerHTML=rows.map(function(x){return '<tr data-id="'+x.r.id+'"'+(x.r.recycled?' class="gone"':'')+'><td>'+esc(x.r.date)+'</td><td>'+esc(x.r.item)+'</td><td>'+TLAB[x.r.type]+'</td><td>'+esc(summary(x.r,x.o))+'</td><td class="num">'+(x.o.pct==null?'–':fmt(x.o.pct,0)+' %')+'</td><td>'+chip(x.o)+(x.r.recycled?' '+stamp(x.r.recycled):'')+'</td></tr>';}).join('');
+  $('sCards').innerHTML=rows.map(function(x){return '<div class="card'+(x.r.recycled?' gone':'')+'" data-id="'+x.r.id+'"><div class="top"><div><div class="name">'+esc(x.r.item)+'</div><div class="meta">'+esc(x.r.date)+' · '+TLAB[x.r.type]+'</div></div><div class="tags">'+chip(x.o)+(x.r.recycled?stamp(x.r.recycled):'')+'</div></div><div class="res">'+esc(summary(x.r,x.o))+(x.o.pct==null?'':' · '+fmt(x.o.pct,0)+' % of rated')+'</div></div>';}).join('');
+  $('sEmpty').textContent=rows.length?'':(recs.length?'No records match the filters.':'No records yet. Plan a test, then record it.');
+  var inUse=recs.filter(function(r){return !r.recycled;}),all=inUse.map(function(r){var o=calc(r);return o.run?'info':o.ver;});   // the verdict counts are for units still in use
+  function cnt(v){return all.filter(function(x){return x===v;}).length;}
+  $('sKpis').innerHTML=kpi('Records',recs.length)+kpi('Good',cnt('good'))+kpi('Worn',cnt('worn'))+kpi('Replace',cnt('bad'))+kpi('Running / info',cnt('info'))+kpi('Recycled',recs.length-inUse.length);
+}
+function openRec(id){var r=recs.find(function(x){return x.id===id;});if(r){editRec(r,false);go('record');}}
+$('sRows').addEventListener('click',function(e){var tr=e.target.closest('tr');if(tr)openRec(tr.dataset.id);});
+$('sCards').addEventListener('click',function(e){var c=e.target.closest('.card');if(c)openRec(c.dataset.id);});
+
+/* ---------- TOOLS UI ---------- */
+function toolRow(t){return '<tr data-id="'+esc(t.id||'')+'"><td><input data-k="n" value="'+esc(t.n||'')+'" placeholder="e.g. Chainsaw GKC1825"></td><td data-l="Volt (V)"><input type="text" inputmode="decimal" data-n="1" autocomplete="off" data-k="v" value="'+esc(t.v==null?18:t.v)+'"></td><td data-l="Load (A)"><input type="text" inputmode="decimal" data-n="1" autocomplete="off" data-k="a" value="'+esc(t.a==null?'':t.a)+'"></td><td><button class="btn ghost small" type="button" data-tdel aria-label="Remove tool">✕</button></td></tr>';}
+function renderTools(){unsaved.tools=false;$('tRows').innerHTML=tools.map(toolRow).join('');renderMatrix();}
+function readTools(){return Array.prototype.map.call($('tRows').querySelectorAll('tr'),function(tr){var o={id:tr.dataset.id||('t'+uid())};tr.querySelectorAll('input').forEach(function(i){o[i.dataset.k]=(i.type==='number'||i.dataset.n)?num(i.value):i.value.trim();});return o;}).filter(function(t){return t.n;});}
+function renderMatrix(){
+  var packs=recs.filter(function(r){return (r.type==='capacity'||r.type==='ir')&&r.status!=='running'&&!r.recycled&&toolsFor(r).length;});
+  packs.sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+  if(!packs.length){$('tMatrix').innerHTML='<p class="note">No finished battery tests at a tool voltage yet.</p>';return;}
+  $('tMatrix').innerHTML=packs.map(function(r){var o=calc(r);return '<div class="pack"><h3>'+esc(r.item)+'</h3><div class="note">'+esc(r.date)+' · '+esc(summary(r,o))+(o.pct!=null?' · '+fmt(o.pct,0)+' % of rated':'')+' · '+chip(o).replace('class="chip','class="chip')+'</div>'+fitTable(r,o).replace('<h3>Fit for your tools</h3>','')+'</div>';}).join('');
+}
+$('tAdd').addEventListener('click',function(){$('tRows').insertAdjacentHTML('beforeend',toolRow({v:18}));});
+$('tRows').addEventListener('click',function(e){if(e.target.dataset.tdel!==undefined)e.target.closest('tr').remove();});
+$('tSave').addEventListener('click',function(){busy('Saving tools…',function(){tools=readTools();var ok=storeTools();renderTools();toast(ok?'Tools saved ('+tools.length+').':'Could not save in this browser.');});});
+
+/* ---------- export / import ---------- */
+function download(name,text,type){var b=new Blob([text],{type:type});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}
+var COLS=['date','item','type','status','chem','v','ah','cells','i','cut','cap','wh','time','rest','temp','batres','ilo','vlo','ihi','vhi','adv','ada','sp','svmp','svoc','sisc','notes','over','recycled'];
+$('xCsv').addEventListener('click',function(){busy('Exporting…',function(){
+  var head=COLS.concat(['steps_or_points','result','pct_of_rated','verdict']);
+  var lines=[head.join(',')].concat(recs.map(function(r){var o=calc(r);var sp=r.type==='adapter'?(r.steps||[]).map(function(s){return s.i+'A:'+s.v+'V';}).join(' '):r.type==='solar'?(r.pts||[]).map(function(s){return s.v+'V:'+s.i+'A';}).join(' '):'';
+    return COLS.map(function(k){return r[k]==null?'':r[k];}).concat([sp,summary(r,o),o.pct==null?'':o.pct.toFixed(1),o.run?'Running':VLAB[o.ver]]).map(function(v){v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',');}));
+  download('battery-tests-'+today()+'.csv','\ufeff'+lines.join('\n'),'text/csv');toast('CSV exported ('+recs.length+' records).');});});
+$('xJson').addEventListener('click',function(){busy('Exporting…',function(){download('battery-tests-backup-'+today()+'.json',JSON.stringify({app:'Battery test bench',version:VERSION,exported:new Date().toISOString(),records:recs,tools:tools},null,1),'application/json');toast('Backup exported ('+recs.length+' records).');});});
+$('xImp').addEventListener('click',function(){$('xFile').click();});
+$('xFile').addEventListener('change',function(){var f=this.files[0];if(!f)return;var rd=new FileReader();
+  rd.onload=function(){busy('Importing…',function(){try{var d=JSON.parse(rd.result);var list=Array.isArray(d)?d:d.records;if(!Array.isArray(list))throw 0;
+    var added=0,upd=0;list.forEach(function(r){if(!r||!r.item)return;if(!r.id)r.id=uid();var i=recs.findIndex(function(x){return x.id===r.id;});if(i>=0){recs[i]=r;upd++;}else{recs.push(r);added++;}});
+    if(Array.isArray(d.tools)&&d.tools.length){tools=d.tools;storeTools();}
+    store();renderHead();renderList();toast('Imported: '+added+' new, '+upd+' updated'+(Array.isArray(d.tools)&&d.tools.length?', tools list replaced':'')+'.');}catch(e){toast('That file is not a Battery test bench backup.');}});};
+  rd.readAsText(f);this.value='';});
+
+/* ---------- head, version ---------- */
+function renderHead(){$('asofN').textContent=recs.length;var d=recs.map(function(r){return r.date||'';}).sort().pop();$('asofD').textContent=d?'last test '+d:'no tests yet';}
+$('verBtn').addEventListener('click',function(){modal('<h2>Version history</h2>'+HISTORY.map(function(h){return '<p><strong>'+h.v+'</strong> · '+h.d+' · '+h.k+'</p><ul>'+h.c.map(function(c){return '<li>'+esc(c)+'</li>';}).join('')+'</ul>';}).join('')+'<div class="actions"><button class="btn ghost" data-close>Close</button></div>');});
+
+/* ---------- start ---------- */
+$('pChem').value='sla';defaultRate();planUI();editRec({},true);start();
+})();
+</script>
+</body>
+</html>

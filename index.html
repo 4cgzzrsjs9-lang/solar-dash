@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/*theme*/(function(){var t;try{t=localStorage.getItem('solar.theme')}catch(e){}var m=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):{matches:false};function a(){var d=t==='dark'||(t!=='light'&&m.matches);document.documentElement.setAttribute('data-theme',d?'dark':'light')}a();try{m.addEventListener('change',function(){if(t!=='dark'&&t!=='light')a()})}catch(e){}window.solarTheme={get:function(){return t==='dark'||t==='light'?t:'auto'},set:function(v){t=v;try{if(v==='dark'||v==='light')localStorage.setItem('solar.theme',v);else localStorage.removeItem('solar.theme')}catch(e){}a()}}})();</script>
+<script>/*app*/try{if(navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))document.documentElement.classList.add('app')}catch(e){}</script>
+<script>/*full*/try{(function(){if(navigator.standalone!==true)return;var d=document.documentElement,s=screen;function f(){var a=Math.max(s.width,s.height),b=Math.min(s.width,s.height);if(b>480)return;d.style.setProperty('--full',(matchMedia('(orientation: portrait)').matches?a:b)+'px')}f();addEventListener('resize',f);addEventListener('orientationchange',f)})()}catch(e){}</script>
+<script>/*turn*/try{if(sessionStorage.getItem('solar.turn'))document.documentElement.classList.add('turning')}catch(e){}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Solar Sentinel</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1d2a33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Solar Sentinel">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.png?v=4">
+<link rel="icon" href="favicon.png?v=4" type="image/png" sizes="96x96">
+<link rel="icon" href="favicon.svg?v=4" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="fonts/titillium-web-latin-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/titillium-web-latin-600-normal.woff2" crossorigin>
+<link rel="manifest" href="manifest.webmanifest?v=4">
+<style>
+:root,.card,.modal{color-scheme:light;--bg:#f3f4f1;--surface:#fff;--surface-2:#f0f1ee;--ink:#1d2a33;--ink-2:#3d4a53;--muted:#66717a;--line:#e6e7e3;--line-2:#d2d5d0;
+--ocean:#2a7d87;--peach:#d9894f;--grid:#e9eae6;--axis:#c9ccc7;--good:#2e8b57;--warn:#b8780f;--bad:#b3261e;--good-bg:#e4f2e9;--warn-bg:#fbefd9;--bad-bg:#fbe4e2;
+--btn:#2a5f68;--bar:linear-gradient(100deg,#1d2a33 0%,#24414b 55%,#2a5f68 100%);--track:rgba(29,42,51,.09);--thumb:#fff;--thumb-sh:0 1px 3px rgba(0,0,0,.18);--r:10px;--page-w:1180px;--sb:env(safe-area-inset-bottom,0px);
+--ring-a:#1d2a33;--ring-b:#24414b;--ring-c:#2a5f68;--ring-hi:#457b85;--on-fade:#fff;--k-cell1:#7f8c96;--k-cell2:#525e68;--k-frame1:#f4f6f7;--k-frame2:#b4bfc6;--k-frame3:#8996a0;
+--k-box1:#fff;--k-box2:#e2e6e3;--k-edge:#c3c9c5;--k-hl:.95;--k-glass1:#dfe3e0;--k-glass2:#fff;--k-glass3:#f1f3f1;--k-glass4:#d3d8d4;--k-cap1:#4b5861;--k-cap2:#8b97a0;--k-screw1:#fff;--k-screw2:#a9b3b9;--k-screwe:#6f7b83;
+--k-well:#e4e8e5;--k-gloss:.16;--k-shadow:.22;--k-ground:.16}
+:root[data-theme=dark],:root[data-theme=dark] .card,:root[data-theme=dark] .modal,body{color-scheme:dark;--bg:#1d2a33;--surface:#161f25;--surface-2:#1f2a32;--ink:#e7ebee;--ink-2:#c5ccd1;--muted:#9aa7b0;--line:#27333b;--line-2:#374650;
+--ocean:#5fb6bf;--peach:#e39a63;--grid:#222d35;--axis:#374650;--good:#6fd39a;--warn:#f0b35a;--bad:#ff8a80;--good-bg:#16301f;--warn-bg:#33270f;--bad-bg:#3b1a18;--btn:#2a7d87;--track:rgba(255,255,255,.10);--thumb:rgba(255,255,255,.24);--thumb-sh:none;
+--ring-a:#4f7489;--ring-b:#4f97a6;--ring-c:#74c8d0;--ring-hi:#b5e6ea;--on-fade:#0f2329;--k-cell1:#3f4d58;--k-cell2:#27313a;--k-frame1:#aeb9c0;--k-frame2:#69757e;--k-frame3:#4a555d;
+--k-box1:#3b454c;--k-box2:#252c31;--k-edge:#4d5961;--k-hl:.14;--k-glass1:#262e33;--k-glass2:#3c464d;--k-glass3:#2c353a;--k-glass4:#1f262a;--k-cap1:#7d8991;--k-cap2:#c3ccd2;--k-screw1:#dfe5e8;--k-screw2:#727e86;--k-screwe:#2c353a;
+--k-well:#14191c;--k-gloss:.11;--k-shadow:.55;--k-ground:.5}
+*{box-sizing:border-box;min-width:0}
+/* Titillium Web (SIL Open Font License 1.1, see fonts/OFL.txt). The files are part of the app: nothing is loaded from another site, and they work offline. */
+@font-face{font-family:"Titillium Web";font-weight:300;font-style:normal;font-display:swap;src:url(fonts/titillium-web-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:"Titillium Web";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/titillium-web-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Titillium Web";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/titillium-web-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Titillium Web";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/titillium-web-latin-700-normal.woff2) format("woff2")}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Titillium Web",-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;overflow-x:clip;touch-action:pan-y pinch-zoom}      /* sideways is the swipe from page to page (2.29.0) */
+.zoomed body{touch-action:auto}
+.turning main{visibility:hidden}
+.leaving{position:fixed;margin:0;z-index:1;pointer-events:none}
+/* One ground: the banner's colour and fade run behind the whole page in both themes (one fixed layer, so it stays
+   put while the page scrolls); the banner is see-through on it. Only the tiles follow the theme: light tiles in the
+   light theme, darker panels in the dark one. Everything outside a tile uses the dark set of colours (see
+   one_ground in tools/theme.py). */
+/* The ground since 2.22.0, as in Home Sentinel: the banner's fade, settling into one plain colour along the bottom edge.
+   Why: the app no longer has a bar across the bottom of the phone. Opened from the Home Screen of an iPhone, a page is
+   laid out shorter than the screen by the height of the status bar, and the strip left over at the bottom is painted
+   by the iPhone in the page's own colour (html), one flat colour. So the fade ends in that very colour (#2a5f68) and
+   the strip cannot be told from the page. html has it only as a Home Screen app (class app from the script in <head>,
+   and the media rule without script): in a browser Safari colours its own bar with html's colour, so there html is
+   the dark start of the fade. While a box dims the page (.shade), html takes the dimmed colour (#18343a is #2a5f68
+   under the layer's rgba(10,16,20,.55)), or the strip would stand out as a lighter bar. Keep html.app, the media rule
+   and the last stop of the ground the same; keep plain html and the first stop of --bar the same. */
+html{background:#1d2a33}
+html.app{background:#2a5f68}
+html.app body{min-height:var(--full,0px)}
+html.app:has(.shade:not([hidden])){background:#18343a}
+@media (display-mode:standalone){html{background:#2a5f68}html:has(.shade:not([hidden])){background:#18343a}}
+:root body{background:transparent}
+:root body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(to bottom,rgba(42,95,104,0) 62%,#2a5f68 100%),var(--bar);pointer-events:none}
+:root .band{background:transparent}
+:root .loading{background:linear-gradient(to bottom,rgba(42,95,104,0) 62%,#2a5f68 100%),var(--bar)}
+:root footer,:root footer button,:root footer a{color:var(--ink-2)}
+button{font:inherit;color:inherit}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:2s!important;transition:none!important}}
+.wrap{max-width:var(--page-w);margin:0 auto;padding:0 clamp(12px,3vw,28px)}
+/*one ground*/.card,.modal{color:var(--ink)}
+</style>
+</head>
+<body>
+
+<style>
+.band{background:var(--bar);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+.band-in{max-width:var(--page-w);margin:0 auto;padding:12px clamp(12px,3vw,28px)}
+/* Top bar: no name, one round button at each end. The space between them is free for more buttons later. */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
+/* between the two top buttons: how long ago the page was refreshed ("5 min ago", "2 hr ago"), or what is going on */
+.when{flex:1;min-width:0;text-align:center;color:rgba(255,255,255,.86);font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* the page still has a title for screen readers */
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.eyebrow{color:rgba(255,255,255,.7);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+/* What needs attention, in the middle under the top bar (3.1.0, chosen from four): the faded bar of the options, the name as
+   its lighter part. A message too long for one line goes under the name. The margin takes up what the band and the page
+   leave under it, so that the bar stands 14px from both. */
+.lede{margin:14px 0 -16px;display:flex;flex-direction:column;align-items:center;gap:8px}.lede:empty{display:none}   /* nothing when all is well */
+.say{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 0;max-width:100%;box-sizing:border-box;min-height:38px;padding:3px;border-radius:23px;background:var(--track);color:#fff;font-size:14px;line-height:1.35}
+.say[data-site]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.say .n{display:inline-flex;align-items:center;gap:7px;min-height:32px;margin:0;padding:0 14px;border:0;border-radius:20px;background:var(--thumb);color:inherit;font:inherit;font-weight:600;white-space:nowrap}
+button.n{cursor:pointer}.say .n .dot{margin-left:-2px}.say .n:focus-visible{outline:2px solid var(--peach);outline-offset:2px}
+.say .t{padding:5px 13px 6px;text-align:center;text-wrap:balance;min-width:0}.say .m{display:block}.say a{color:#fff}
+.site{scroll-margin-top:calc(14px + env(safe-area-inset-top,0px))}
+.round{width:40px;height:40px;border-radius:20px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;font-size:18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.round:hover{background:rgba(255,255,255,.22)}
+.round svg{display:block}
+.side{flex:none;display:flex;gap:8px;min-width:88px}.side.r{justify-content:flex-end}   /* both ends as wide as two buttons, so the time between them is in the middle of the screen */
+@media (max-width:359px){.when{font-size:14px}.round{width:36px;height:36px}.side{gap:6px;min-width:78px}.topbar{gap:8px}}
+.round:focus-visible,.chip:focus-visible,.idx a:focus-visible,.btn:focus-visible{outline:2px solid var(--peach);outline-offset:2px}
+</style>
+<header class="band">
+  <div class="band-in">
+    <h1 class="vh">Solar Sentinel</h1>
+    <div class="topbar">
+      <span class="side"><button class="round" id="theme" title="Theme" aria-label="Theme">◐</button><button class="round" id="gear" title="Settings" aria-label="Settings"></button></span>
+      <span class="when" id="when" title="When the readings on this page were last refreshed"></span>
+      <span class="side r"><button class="round" id="refresh" title="Get latest readings" aria-label="Get latest readings">↻</button></span>
+    </div>
+    <div class="lede" id="lede"></div>
+  </div>
+</header>
+
+<style>
+/* The bar of sections: Home Sentinel's small see-through bar of words at the bottom centre, on every width
+   (2.22.0; the owner chose it from two drawn on the real page, 30 Dec 2026). Until 2.21.0 it was a bar with icons
+   across the bottom of a phone and a bar under the top bar on a wide screen. Half see-through with a little blur, so
+   that what is behind it stays visible; the chosen section is the lighter pill. Not shown behind the Unlock box.
+   Its shadow must end above the bottom edge of the screen: that edge is one plain colour (see the ground). */
+.idx{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--sb));z-index:12;max-width:calc(100vw - 24px)}
+.idx[hidden]{display:none}
+.idx-in{display:inline-flex;gap:2px;padding:3px;border-radius:23px;background:rgba(24,36,44,.5);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);border:1px solid rgba(255,255,255,.16);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.idx a{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:38px;padding:0 8.5px;border-radius:20px;font-size:14px;font-weight:500;white-space:nowrap;text-decoration:none;color:rgba(255,255,255,.92);text-shadow:0 1px 2px rgba(0,0,0,.45);transition:background .15s;-webkit-tap-highlight-color:transparent}
+.idx a.on{background:rgba(255,255,255,.28);color:#fff;padding:0 14px 0 12px}
+/* A sign for each page, and the word of the page that is open (2.25.0), as Home Sentinel since 6.0.0. The word of every
+   other page is its link's title and what a screen reader says. */
+.idx a svg{display:block;width:22px;height:22px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.idx a:not(.on) span{display:none}
+@media (min-width:700px){.idx a{padding:0 14px}.idx a.on{padding:0 18px 0 16px}}
+body{padding-bottom:calc(64px + var(--sb))}   /* the end of every page clears the bar */
+</style>
+<nav class="idx" aria-label="Sections"><div class="idx-in">
+  <a href="#now" data-tab="now" title="Now" aria-label="Now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.3a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4z"/><path d="M12 3v2.1M12 18.9V21M3 12h2.1M18.9 12H21M5.65 5.65l1.5 1.5M16.85 16.85l1.5 1.5M18.35 5.65l-1.5 1.5M7.15 16.85l-1.5 1.5"/></svg><span>Now</span></a>
+  <a href="#charts" data-tab="charts" title="Charts" aria-label="Charts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 17.6 8.6 10.4l4.3 3.9 4.6-7.7 3.1 4.3"/></svg><span>Charts</span></a>
+  <a href="#days" data-tab="days" title="Days" aria-label="Days"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 6.4h14.4v13.2H4.8z"/><path d="M4.8 10.6h14.4"/><path d="M8.6 4v4.2M15.4 4v4.2"/></svg><span>Days</span></a>
+  <a href="tests.html?v=3.1.1" title="Tests" aria-label="Tests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 3 5.6 13.4h5.2L9.9 21l8.3-11h-5.6z"/></svg><span>Tests</span></a>
+</div></nav>
+
+<style>
+main.wrap{padding-top:18px;padding-bottom:28px;overflow-x:clip}
+section[hidden]{display:none}
+.card{background:var(--surface);border-radius:var(--r);box-shadow:0 1px 3px rgba(0,0,0,.07);padding:18px 16px 16px}   /* the name's middle 30 px under the tile's edge, on every page and in Home Sentinel (2.28.0) */
+h2{font-size:17px;font-weight:600;margin:0 0 2px}
+.sub{color:var(--muted);font-size:13px;margin:0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
+.dot.good{background:var(--good)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.sites{display:grid;gap:0 12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.site{display:grid;grid-template-rows:subgrid;grid-row:span 8;row-gap:0;align-content:start;margin-bottom:12px}
+.site>.site-f{align-self:end}
+.hero{margin-top:4px}
+.site-h{display:flex;align-items:center;gap:10px}
+.site-h h2{flex:1}
+/* Phone: a card shows its name, state and picture; a tap on them opens the rest, and a small arrow says so.
+   On a wide screen the cards are always open. */
+.chev{display:none}
+@media (max-width:760px){
+  .site.shut>.more{display:none}
+  .site.shut>.sys{margin-bottom:-4px}
+  .site-h,.site>.sub,.site>.sys{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .site-h:focus-visible{outline:2px solid var(--peach);outline-offset:4px;border-radius:6px}
+  .chev{display:block;flex:none;width:9px;height:9px;margin:-4px 3px 0 4px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
+  .site:not(.shut) .chev{transform:rotate(-135deg);margin-top:4px}
+  .site.opening>.more{animation:more .22s ease-out}
+}
+@keyframes more{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.site.opening>.more{animation:none}.chev{transition:none}}
+.pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--surface-2);color:var(--muted)}
+.pill.good{background:var(--track);color:var(--ink-2)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+.big .n{font-size:40px;line-height:1;font-weight:400;letter-spacing:-.01em}
+.big .u{font-size:18px;color:var(--muted)}
+.big .x{color:var(--ink-2)}
+.meter{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;border-radius:5px;background:var(--muted)}
+.meter i.good{background:var(--good)}.meter i.warn{background:var(--warn)}.meter i.bad{background:var(--bad)}
+.note{color:var(--muted);font-size:13px;margin:4px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border-radius:8px;overflow:hidden;margin:12px 0 10px}
+/* system picture: panel -> charger -> battery -> load */
+.sys{display:block;width:100%;height:auto;margin:10px 0 0;overflow:visible}
+.sys text{font-family:inherit;font-variant-numeric:tabular-nums}
+.sys .lbl{fill:var(--muted);font-size:11px}
+.sys .val{fill:var(--ink);font-size:15px;font-weight:600}
+.sys .hd{fill:var(--ink);font-size:22px;font-weight:600}
+.sys text.on{fill:var(--on-fade)}  /* digits over the battery fill */
+.sys .mid{fill:var(--ink-2);font-size:12px}
+.sys .amp{fill:var(--ink-2);font-size:11px}
+.sys .wire{fill:none;stroke:var(--line-2);stroke-width:3;stroke-linecap:round}
+.sys .wire.on{stroke:var(--ocean);stroke-dasharray:6 8;animation:flow 1.1s linear infinite}
+.sys .wire.on.rev{animation-direction:reverse}
+.sys .wire.unk{stroke-dasharray:2 6}
+.sys .arrow{fill:var(--ocean);stroke:var(--surface);stroke-width:1.5;stroke-linejoin:round;paint-order:stroke}
+.sys .cold{fill:var(--warn)}
+.sys .arrow.mv{animation:arrow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+@keyframes arrow{0%{transform:translateX(calc(var(--d)*-1));opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateX(var(--d));opacity:0}}
+@media (prefers-reduced-motion:reduce){.sys .wire.on,.sys .arrow.mv{animation:none}}
+.spark-h{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px;margin-top:10px}.spark-h+.ch{margin-top:0}
+.stats div{background:var(--surface);padding:8px 10px}
+.stats .wide{grid-column:1/-1}   /* Full cycles: one row across the card */
+.stats dt{color:var(--muted);font-size:12px}
+.stats dd{margin:0;font-size:15px;font-variant-numeric:tabular-nums}
+.stats dd small{display:block;color:var(--muted);font-size:12px}
+.stats dd small.io span{white-space:nowrap}
+.stats .loadchk .dot{margin-right:7px}
+.site-alerts{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:6px;font-size:14px}
+.site-alerts li{display:flex;gap:8px;align-items:baseline}
+.site-f{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.btn{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:var(--surface-2)}
+.btn.pri{background:var(--btn);border-color:var(--btn);color:#fff}
+</style>
+<main class="wrap">
+<section id="sec-now" data-sec="now">
+  <div class="sites" id="sites"></div>
+</section>
+
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:14px}
+/* Options (site, period) are one faded bar, with the chosen option as a lighter pill inside it. */
+.chips{display:inline-flex;max-width:100%;gap:2px;padding:3px;border-radius:23px;background:var(--track)}
+.chip{min-height:32px;font-size:14px;padding:0 14px;border-radius:20px;border:0;background:transparent;color:var(--ink-2);cursor:pointer;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;transition:background .15s,color .15s}
+.chip.on{background:var(--thumb);color:var(--ink);box-shadow:var(--thumb-sh)}
+.chip .dot{width:8px;height:8px}
+/* phone: each bar runs the full width and its options share it; on a very narrow screen the bar can be swiped sideways */
+/* A bar is as wide as its words need, on a phone too (2.25.1; Simone: "Why you left the bar that long?"): in the middle, as the bar of sections. */
+@media (max-width:760px){.ctl{gap:8px;justify-content:center}.chips{overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chip{flex:none;gap:6px}}
+@media (max-width:384px){#c-site .chip,#d-site .chip{padding:0 clamp(6px,calc((100vw - 290px)/6),14px);gap:5px}}   /* three names: less room beside them on a narrow phone, never a second line */
+/* the period bar: options of a like kind, all as wide as the widest one (2.25.0) */
+#c-range,#d-per{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr}
+@media (prefers-reduced-motion:reduce){.chip{transition:none}}
+.charts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
+.charts .card:last-child:nth-child(odd){grid-column:1/-1}   /* a last tile alone in its row fills the row */
+.ch{position:relative;margin-top:10px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.ch svg{display:block;width:100%;overflow:visible}
+.ch text{fill:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.ch path{fill:none}.ch .g{stroke:var(--line);stroke-width:1}.ch .base{stroke:var(--axis);stroke-width:1}.ch .under{fill:var(--surface)}
+.ch .ln{stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}.ch .ln.two{stroke-width:1.25}
+.ch .lim{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}.ch .lim-t{paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}.ch .sun{fill:var(--ring-c);fill-opacity:.35}.ch .swap{stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:2 3}.ch .mk{stroke:var(--ink);stroke-opacity:.6;stroke-width:1}
+/* A bar's value under the finger or the pointer (2.24.0), as on Home Sentinel's Energy page (Simone's choice there):
+   the touched bar stays strong, the others turn paler, and a small dark box over that bar says its day, week or month
+   and its figure. Dark with white words in both looks, as the message box at the bottom. */
+.ch.bars .b.part{opacity:.45}.ch.bars .hit{fill:transparent}
+.ch.bars.pick .b{opacity:.38}.ch.bars.pick .b.on{opacity:1}
+.bar-tip{position:absolute;z-index:3;pointer-events:none;white-space:nowrap;font-size:13.5px;line-height:1;color:#fff;background:rgba(24,36,44,.97);border:1px solid rgba(255,255,255,.22);border-radius:9px;padding:7px 10px;box-shadow:0 4px 14px rgba(0,0,0,.3);transform:translate(-50%,-100%)}
+.bar-tip span{color:rgba(255,255,255,.72);margin-right:7px}.bar-tip b{font-weight:600}
+.bar-tip.long{white-space:normal;width:max-content;max-width:calc(100% + 16px);line-height:1.35}.bar-tip.long span{display:block}
+/* a chart's title at the left; at the right the lines' names, or for one line its lowest and highest (2.28.0) */
+.ch-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px}.ch-h h2 small{font-size:13px;font-weight:400;color:var(--muted)}
+.leg{display:flex;gap:2px 12px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-left:auto}
+.leg i{display:inline-block;width:12px;height:2px;border-radius:2px;vertical-align:middle;margin-right:5px}
+@media (max-width:359px){.ch-h{column-gap:6px}.leg{font-size:12px;column-gap:8px}.leg i{width:9px;margin-right:4px}.ch-h h2 small{font-size:12px}}
+</style>
+<section id="sec-charts" data-sec="charts" hidden>
+  <div class="ctl">
+    <div class="chips" id="c-site" role="group" aria-label="Site"></div>
+    <div class="chips" id="c-range" role="group" aria-label="Period">
+      <button class="chip" data-r="24">24 h</button><button class="chip" data-r="72">3 days</button><button class="chip" data-r="168">7 days</button><button class="chip" data-r="8760">Year</button>
+    </div>
+  </div>
+  <div class="charts" id="charts"></div>
+</section>
+
+<style>
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:none}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--surface-2);font-weight:500;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left}
+td.pos{color:var(--ocean)}td.neg{color:var(--peach)}
+tr.run td:not(.name){opacity:.62}tr.run td.name{color:var(--muted)}   /* the day, week or month still running: paler, like its bar */
+td.name{position:sticky;left:0;background:var(--surface)}
+th.name{position:sticky;left:0;z-index:1}
+.days-grid{display:grid;gap:12px}
+</style>
+<section id="sec-days" data-sec="days" hidden>
+  <div class="ctl"><div class="chips" id="d-site" role="group" aria-label="Site"></div>
+    <div class="chips" id="d-per" role="group" aria-label="Period"><button class="chip" data-p="day">Days</button><button class="chip" data-p="week">Weeks</button><button class="chip" data-p="month">Months</button></div></div>
+  <div class="days-grid">
+    <div class="card"><div class="ch-h"><h2 id="d-bars-h">Net charge per day</h2><div class="leg" id="d-bars-r"></div></div><div class="ch" id="d-bars" data-h="192"></div></div>
+    <div class="card" style="padding:0;overflow:hidden"><div class="scroll"><table id="d-table"></table></div></div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{color:var(--muted);font-size:13px}
+footer .wrap{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;padding-top:18px;padding-bottom:28px}
+footer button,footer a{font:inherit;line-height:1.5;background:none;border:0;margin:0;padding:10px 0;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
+/* Since 2.23.0 these lines stand on the Settings page only, behind the gear in the top bar, as in Home Sentinel: the
+   pages end with their tiles. First row: when the data is from, and how old the newest reading is. */
+.fstat{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;padding:4px 0 4px}   /* first on its page since 2.23.0: no line over it */
+.fstat strong{color:var(--ink);font-weight:600;margin-left:4px}
+</style>
+<section class="wrap" id="setpage" hidden>
+  <div class="card" id="ncard" hidden><h2>Notifications</h2><p class="sub">One message when something begins and one when it is over, also while the app is shut.</p><div id="n-body"></div></div>
+</section>
+<footer hidden><div class="wrap">
+  <div class="fstat"><span>Data as of <strong id="asof">–</strong></span><span id="age" role="status"></span></div>
+  <a href="tests.html?v=3.1.1#settings">Sync and backup</a>
+  <button id="ver">v3.1.1 · Version history</button>
+  <a href="manual.html?v=3.1.1">User manual</a>
+  <button id="lockbtn">Lock this device</button>
+</div></footer>
+
+<style>
+.shade{position:fixed;inset:0;background:rgba(10,16,20,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.shade[hidden]{display:none}
+body:has(#lock:not([hidden])) footer,body:has(#lock:not([hidden])) #setpage,body:has(#lock:not([hidden])) .idx{visibility:hidden}
+.modal{background:var(--surface);color:var(--ink);border-radius:14px;max-width:440px;width:100%;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.3);max-height:85vh;overflow:auto}
+.modal h2{font-size:20px;margin-bottom:6px}
+.modal p{margin:0 0 14px;color:var(--ink-2)}
+.field{display:block;width:100%;height:46px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font:inherit;font-size:16px;padding:0 12px;-webkit-appearance:none;appearance:none}
+.field:focus{outline:2px solid var(--ocean);outline-offset:1px}
+.check{display:flex;align-items:center;gap:10px;margin:12px 0 16px;min-height:44px;color:var(--ink-2)}
+.check input{width:20px;height:20px;accent-color:var(--ocean)}
+.tick{display:flex;align-items:center;gap:10px;min-height:44px;line-height:1.35;color:var(--ink-2)}
+.tick input{width:20px;height:20px;margin:0;accent-color:var(--ocean);flex:none}
+#setpage{padding-top:18px}#setpage .sub{color:var(--muted);margin:0 0 6px}#n-body .kinds{margin:0 0 10px;padding-left:30px}#n-body .note{margin:10px 0 0}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin:0 0 10px}
+.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.hist{list-style:none;padding:0;margin:0 0 16px}
+.hist li{padding:10px 0;border-bottom:1px solid var(--line)}
+.hist b{font-weight:600}
+/* the dark see-through box of Home Sentinel, the same in both looks (2.21.0; it was white in the dark look) */
+.toast{position:fixed;left:50%;bottom:calc(76px + var(--sb));transform:translateX(-50%);background:rgba(24,36,44,.92);color:#fff;border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:10px 16px;border-radius:10px;font-size:14px;width:max-content;max-width:min(92vw,520px);overflow-wrap:anywhere;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);background:var(--bg);z-index:15}
+.loading[hidden]{display:none}:root .loading.over{background:none;color:#fff}   /* over the page's own ground, with the two bars in place (swipeWait) */
+</style>
+<div class="toast" id="toast" role="status"></div>
+<div class="loading" id="loading"><span class="spin"></span> Loading…</div>
+
+<div class="shade" id="lock" hidden>
+  <form class="modal" id="lockform" autocomplete="on">
+    <h2>Unlock</h2>
+    <p>The readings are encrypted. Enter your passphrase to open them on this device.</p>
+    <input type="text" name="username" value="solar-dash" autocomplete="username" hidden>
+    <input class="field" id="pass" name="password" type="password" autocomplete="current-password" placeholder="Passphrase" aria-label="Passphrase" required>
+    <label class="check"><input type="checkbox" id="remember" checked> Remember on this device</label>
+    <p class="err" id="lockerr" role="alert"></p>
+    <div class="row"><button class="btn pri" id="unlock" type="submit">Unlock</button></div>
+  </form>
+</div>
+
+<div class="shade" id="histdlg" hidden>
+  <div class="modal" role="dialog" aria-labelledby="hist-h">
+    <h2 id="hist-h">Version history</h2>
+    <ul class="hist" id="hist"></ul>
+    <div class="row"><button class="btn" id="histclose">Close</button></div>
+  </div>
+</div>
+
+<script>
+{
+const VERSION = '3.1.1';
+const HISTORY = [
+  ['3.1.1', '1 Jan 2027', 'Fix', 'The warning that a lithium battery is too cold to charge now stays until the battery is back at 2 °C. The controller stops charging at 0 °C and starts again only at 2 °C, as the readings of last winter show; until now the warning went away just above 0 °C, while nothing was charged yet. Between the two the bar at the top says: charges again at 2 °C. The message that all is in order again counts its day from 2 °C too.'],
+  ['3.1.0', '1 Jan 2027', 'Feature', 'What needs attention stands in the middle under the top bar, in the same faded bar as the options and the sections: the name of the site as the lighter part, with its amber or red dot, and beside it what is wrong. A tap on it opens the tile of that site, from Charts, Days and Settings too. The notes that you are offline, that the readings are old or that notifications have stopped look the same.'],
+  ['3.0.1', '1 Jan 2027', 'Fix', 'An alert is said once at the top of Now. The amber or red box that repeated the line under the top bar is gone; the line stays, and each site still shows its own alerts in its tile. A battery too cold to charge is said once in the tile as well. A temperature just below zero showed as -0 °C; now with its decimal, as in −0.3 °C.'],
+  ['3.0.0', '31 Dec 2026', 'Major', 'Release 3. Notifications, as in Home Sentinel: your iPhone tells you when something is wrong at a site, also while the app is shut. Switch them on in Settings on each device that should get them, and choose the kinds: a battery low or nearly empty, a lithium battery too cold to charge, no readings from a site for 12 hours, a gel battery over 15 V or a load that is not as usual. One message when it begins and one when it is in order again, no reminders. From 22:00 to 7:00 only a nearly empty battery is told at once. Send a test tries it out. Release 3 also gathers what came since release 2: the name Solar Sentinel, opening without a connection, the year view and the charge cycles, the look and the bar of Home Sentinel, Settings behind a gear, pull to refresh, the swipe from page to page, and the charts drawn as in Home Sentinel.'],
+  ['2.29.0', '31 Dec 2026', 'Feature', 'Swipe sideways to turn the page, as in Home Sentinel: to the left the next page of the bar, to the right the one before. The page follows your finger; let go early and it comes back. On a chart a slow finger reads the values and a quick flick turns the page. The table of Days scrolls first and turns the page once it stands at its end. A test record typed and not saved yet holds the page, with a message.'],
+  ['2.28.0', '31 Dec 2026', 'Feature', 'Charts drawn as in Home Sentinel. The scale runs over round figures with a thin line at each, close to the left edge of the tile. At the right of the title stand the lowest and highest value of the period, or the names of the two lines. Days and months are named in the middle of their stretch, and the hours of 24 h as 18, 00, 06, 12. The lines are no longer filled underneath. The limits are thin grey dashed lines with their word (Check 12.9 V). The value under your finger comes in one small box over the chart and stays a moment. The small chart in an open tile on Now and the chart of a test in Tests are drawn the same way. All pages: the names stand at the same height in every tile, and the tiles are a little closer together.'],
+  ['2.27.1', '31 Dec 2026', 'Fix', 'The settings button has a new sign: two cogs. The old one had thin spokes round a ring and looked like a sun.'],
+  ['2.27.0', '31 Dec 2026', 'Feature', 'Sync and backup (the GitHub token, Sync now and the backup files) has moved from Tests, Results, to Settings, behind the gear. In Tests the gear shows it at once; on the other pages Settings has a link to it. The messages that ask for a token now say Settings.'],
+  ['2.26.0', '31 Dec 2026', 'Feature', 'Now: the picture of each site is painted in the fade of the page itself instead of in green, yellow and blue: the level in the battery, the panel, the sun, the moon and stars, the lamp and the bolt on the charger. The level no longer turns amber or red when it is low, and OK is written in grey: colour is left for what needs a look, that is the dot beside the site, Check or Act now, and the alert line. The small sun bars in the last 24 hours have the same teal.'],
+  ['2.25.3', '31 Dec 2026', 'Fix', 'The app icon has the same teal ground as Home Sentinel, instead of green. A phone keeps the old icon until the app is removed from the Home Screen and added again; the passphrase and the GitHub token are then asked once more.'],
+  ['2.25.2', '31 Dec 2026', 'Fix', 'While new readings are fetched, the words in the top bar are short enough to be read whole: "Fetching… 0:45". The longer sentence was cut off, with its seconds, since the gear took a place in that bar. The Settings page still says it in full.'],
+  ['2.25.1', '31 Dec 2026', 'Fix', 'The bars of options are as wide as their words need, on a phone too, and stand in the middle: the sites, the periods and the parts of Tests. Until now they were stretched over the whole width.'],
+  ['2.25.0', '31 Dec 2026', 'Feature', 'The bars look like those of Home Sentinel. The bar at the bottom has a sign for each page (a sun for Now, a line for Charts, a calendar for Days, a bolt for Tests), and only the page that is open has its word beside its sign. The option bars (sites, periods, the parts of Tests) are slimmer, and the options of a period bar all have the same width. In Tests, What are you testing? is one line instead of two, with shorter words: Capacity, Quick / IR, Adapter, Solar. Charts: the scale of Battery voltage no longer shows the same figure twice (13.05 was rounded to 13.1).'],
+  ['2.24.0', '31 Dec 2026', 'Feature', 'Days: a finger on a bar of the chart shows its value in a small box over that bar, as on the Energy page of Home Sentinel. The touched bar stays strong and the others turn paler; the box goes with the finger from bar to bar and stays a moment after the finger lifts. With a mouse it shows while the pointer is over the bars. The box says the day, week or month and its net charge; what went in and out and the sun of that day are in the table under the chart. Until now the box stood above the chart.'],
+  ['2.23.0', '30 Dec 2026', 'Feature', 'The lines that stood at the end of every page (Data as of, Version history, User manual, Lock this device) have moved to a Settings page of their own, behind a gear in the top bar beside the theme button, as in Home Sentinel. The pages now end with their tiles. On Settings the gear turns into an arrow that leads back to where you were, and the bar of sections is not shown. Tests has the same gear: its Settings page holds the record count, the sync state, its version history, the manual and Lock this device.'],
+  ['2.22.0', '30 Dec 2026', 'Feature', 'The bar of sections is now the small see-through bar of words at the bottom centre, as in Home Sentinel, on a phone and on a wide screen alike: Now, Charts, Days, Tests, with the chosen one as a lighter pill. It replaces the bar with icons across the bottom of the phone and the bar under the top bar on a wide screen. The page stays visible through it, and the end of every page clears it. The Unlock box shows neither the bar nor the footer behind it. Opened from the Home Screen of an iPhone, the fade behind the page now settles into one colour along the bottom edge, so that no strip shows under it; after this update, close the app fully and open it again.'],
+  ['2.21.0', '30 Dec 2026', 'Feature', 'Look brought in line with Home Sentinel. Clean pages: a chart tile holds its title and its chart, and the grey lines under the titles and the notes under Charts and Days have moved to the user manual; in the Days table the day, week or month still running is shown paler instead of carrying a star. Short messages at the bottom come in a dark see-through box in both looks (it was white in the dark look), as wide as the phone allows, and a long one is no longer cut; the value under your finger on a chart comes in the same dark box. The chosen section is marked in light teal, not orange. The lock screen shows nothing behind the Unlock box. On a wide screen a last chart alone in its row fills the row.'],
+  ['2.20.0', '29 Dec 2026', 'Feature', 'Pull down to refresh. In the Home Screen app, pull the page down from its top and let go: new readings are fetched, as with ↻. While you pull, the top bar says “Pull to refresh”, then “Release to refresh”, and ↻ turns. In Tests the same gesture syncs the records. In a browser the gesture stays the browser’s own, which loads the page again. User manual: on the narrowest phones a long address no longer makes the page slide sideways.'],
+  ['2.19.4', '29 Dec 2026', 'Fix', 'Timer: a run that GitHub accepts but never starts no longer holds up the collector. On 29 Dec GitHub left one run waiting for 38 minutes in the night and another for over 25 minutes in the morning, and the timer skipped every start in between because a run seemed to be going. It now gives such a run up after 10 minutes and starts a fresh one.'],
+  ['2.19.3', '29 Dec 2026', 'Fix', 'Collector: publishing the page no longer fails the run when GitHub refuses the upload with an error of its own. It now tries again, up to four times. On 29 Dec at 00:38 one such refusal ended a run and GitHub sent a “Run failed: collect” e-mail; the readings were saved and the next run published them.'],
+  ['2.19.2', '28 Dec 2026', 'Fix', 'Light look: the filled buttons (Unlock here; Save, Start a record, Save tools and the like in Tests) were almost black. They now take the lighter teal of the page background. The dark look is unchanged.'],
+  ['2.19.1', '28 Dec 2026', 'Fix', 'Light look: the colour and fade of the top bar now run behind the whole page, as they already did in the dark look. The page keeps one background in both looks and only the tiles change: white in Light, dark in Dark. Option bars, notes and the footer outside the tiles look the same in both. All pages: status, Tests and the manual.'],
+  ['2.19.0', '28 Dec 2026', 'Feature', 'Stable: the load is now measured, not fixed. From one full battery to the next, everything the charger delivered went to the load, so each such stretch gets its own figure and the days are worked out with it (a wet fence that draws more shows up as more). The time since the last full battery, which has no measurement yet, takes the typical day of the last 7; stretches with holes in the readings take the usual 0.154 A. Load check now says whether the load is as usual, higher or lower. Full cycles at the Stable go from about 16 to about 18.'],
+  ['2.18.0', '28 Dec 2026', 'Feature', 'Stable: the load stays at the one steady figure, 0.154 A, also since the rewiring (it is no longer learned afresh), and the app now checks it. On every day the battery gets full it works out what the charger had to deliver since the full before, per hour, and compares the last 7 days with 0.154 A. A new row on the Stable’s card, Load check, says whether the figure holds; when it does not, the site shows Check with the figure found.'],
+  ['2.17.3', '28 Dec 2026', 'Fix', 'Collector: a run no longer fails when a test record is saved from the app at the same moment. It now tries the save again (up to five times); before, GitHub sent a “Run failed: collect” e-mail. No readings were lost: the next run picked them up.'],
+  ['2.17.2', '28 Dec 2026', 'Fix', 'Stable: the load no longer shows 0. The energizer draws in pulses, so the controller’s readings of it jump between 0 and 0.2 A; a steady figure is used instead, learned from what the charger delivers (kept apart for the time since the rewiring). Tests: decimals can be typed with a comma or a point in every figure, and units keep their case (mAh, Wh, mΩ).'],
+  ['2.17.1', '28 Dec 2026', 'Fix', 'Stable: its load never changed, so the whole time before 28 Dec is now worked out with one steady figure (what the charger delivered on average, 0.154 A) instead of a changing estimate. Full cycles go from about 15 to about 16. The figure will be replaced by the measured one after two full days of readings.'],
+  ['2.17.0', '28 Dec 2026', 'Feature', 'Stable: the fence energizer now runs through the controller (since 28 Dec, about 12:37), so the battery current is measured instead of estimated: charge, in and out, and the no-sun reserve no longer rest on an estimate. The load itself is worked out from the charger’s output minus the current into the battery, because the controller’s own load reading misses the energizer’s short pulses. Earlier days keep the estimate and their ≈.'],
+  ['2.16.2', '28 Dec 2026', 'Fix', 'False voltage readings are left out. The Stable’s controller now and then sends one wrong sample (0 V, or exactly 10 or 12 V, between steady readings): it no longer counts for the lowest voltage, the charts or the alerts.'],
+  ['2.16.1', '28 Dec 2026', 'Fix', 'Charts, Year: the battery voltage chart now covers the whole year, from the older voltage readings fetched from SolarGuardian. Where the battery changed during the year (Hay House), its alert levels are left out.'],
+  ['2.16.0', '28 Dec 2026', 'Feature', 'Charts: new period Year. One point a week for the last 12 months: solar per day, amp-hours into and out of the battery, load per day and the lowest and highest battery temperature, from the app’s own readings and the older ones fetched from SolarGuardian. Battery voltage joins it once there are 8 weeks of voltage readings.'],
+  ['2.15.0', '28 Dec 2026', 'Feature', 'Full cycles are now counted from a whole year of readings: the older ones SolarGuardian still had (back to 22 Dec 2025) were fetched. Time without readings is estimated month by month from that year, the card says how much is measured and how much estimated, and the yearly figure is the real last 12 months (at Hay House: what the site used in its last 12 months, on the new battery).'],
+  ['2.14.1', '28 Dec 2026', 'Fix', 'Full cycles: the Stable and the Vegetable Garden are counted from when their batteries went in (Feb 2025 and Feb 2024); the time before the readings start is estimated.'],
+  ['2.14.0', '28 Dec 2026', 'Feature', 'Full cycles: each site card now counts the full charging cycles of its battery (all the amp-hours it has given out, divided by its rated capacity), from the day the battery went in, with the yearly rate.'],
+  ['2.13.0', '28 Dec 2026', 'Feature', 'Tests: a unit that is thrown away can be stamped Recycled; its record is kept.'],
+  ['2.12.0', '27 Dec 2026', 'Feature', 'Top bar: between the two buttons it now says how long ago the readings were refreshed ("5 min ago", "2 hr ago"), and counts while new ones are fetched.'],
+  ['2.11.0', '27 Dec 2026', 'Feature', 'Options in Charts and Days (site, period) are now one faded bar with the chosen option as a lighter pill, instead of separate buttons.'],
+  ['2.10.0', '27 Dec 2026', 'Feature', 'New typeface on every page: Titillium Web. It is part of the app, so it also works without a connection.'],
+  ['2.9.1', '27 Dec 2026', 'Fix', 'Footer: the note "Collected about every 15 minutes…" is gone (the manual explains it).'],
+  ['2.9.0', '27 Dec 2026', 'Feature', 'Now on the phone: each site card shows its name, state and picture; tap it to open the rest (charge note, last 24 hours, the six figures, Charts) and tap again to close. The phone remembers which cards are open.'],
+  ['2.8.0', '27 Dec 2026', 'Feature', 'Works without a connection: the app opens and shows the last readings it loaded, marked Offline, and catches up by itself when the connection is back. Tests and the manual open offline too.'],
+  ['2.7.1', '27 Dec 2026', 'Fix', 'Collector: when SolarGuardian does not answer for one run, that run no longer counts as failed (the next one fetches the missing minutes); only two in a row fail and make GitHub send its e-mail. Get latest says so when it happens.'],
+  ['2.7.0', '27 Dec 2026', 'Feature', 'Top bar instead of a banner: the name is gone, the theme button (◐) is at the left end and the refresh button (↻) at the right end, with room between them for more buttons.'],
+  ['2.6.5', '27 Dec 2026', 'Fix', 'Dark look: the colour and fade of the banner now run behind the whole page, from the top to the bottom bar; the tiles are darker panels on it.'],
+  ['2.6.4', '27 Dec 2026', 'Fix', 'Dark look: the background around the cards is the slate blue of the banner instead of near black; the cards are a step lighter in the same colour.'],
+  ['2.6.3', '27 Dec 2026', 'Fix', 'Renamed Solar Sentinel (it was Solar System Monitor). Bottom bar: the Tests icon is plain like the other three, no longer a coloured symbol.'],
+  ['2.6.2', '27 Dec 2026', 'Fix', 'After an update, going into Tests and back could bring back the previous version of the page for some minutes: fixed. Cleaner banner: the title alone while all sites are OK; a line appears only when a site needs attention or the readings are old.'],
+  ['2.6.1', '27 Dec 2026', 'Fix', 'Banner: the label "Private · Solar sites" is gone; the title is level with the two buttons.'],
+  ['2.6.0', '27 Dec 2026', 'Feature', 'Shorter banner: the theme and refresh buttons are in its upper right corner and "Data as of" moved to the footer. Charts and Days on the phone: the three site names fit on one line. Tests: same banner, with the record count, the sync state and the User manual link in the footer.'],
+  ['2.5.5', '27 Dec 2026', 'Fix', 'Banner: the "Lowest" sentence stays together, so the % sign no longer drops to a line of its own.'],
+  ['2.5.4', '27 Dec 2026', 'Fix', 'Banner: when all sites are OK it names the battery with the lowest charge (it used to name Hay House whatever the others showed).'],
+  ['2.5.3', '27 Dec 2026', 'Fix', 'Phone banner: the theme and refresh buttons sit side by side on the right.'],
+  ['2.5.2', '26 Dec 2026', 'Fix', 'Tests page: text one step larger, the same sizes as the status pages.'],
+  ['2.5.1', '26 Dec 2026', 'Fix', 'Stable picture: the lamp sits where it does at the other sites; its line runs straight from the battery, because that load is wired to the battery.'],
+  ['2.5.0', '26 Dec 2026', 'Feature', 'Site picture: the arrows now travel along their lines, in the direction of the current.'],
+  ['2.4.2', '26 Dec 2026', 'Fix', 'Tests page: opened from the Home Screen, its top no longer hides under the phone status bar, and the records and sync line no longer breaks. Bottom bar: a larger Charts icon.'],
+  ['2.4.1', '26 Dec 2026', 'Fix', 'Site picture: the word "charger" above the charger is gone.'],
+  ['2.4.0', '26 Dec 2026', 'Feature', 'New site pictures in a soft 3D style. Over the panel: a glowing sun while it produces, a pale sun in daylight without production, a moon with stars at night (read from the panel voltage).'],
+  ['2.3.3', '26 Dec 2026', 'Fix', 'Collector: a run that had to wait for another one to finish no longer fails (it used to collect the same minutes twice and stop).'],
+  ['2.3.2', '26 Dec 2026', 'Fix', 'Renamed Solar System Monitor. Footer: "User manual" now sits on the same line as the other links.'],
+  ['2.3.1', '26 Dec 2026', 'Fix', 'Bookmark and tab icon: the sun and battery on their own, without the green square. The Home Screen icon is unchanged.'],
+  ['2.3.0', '26 Dec 2026', 'Feature', 'Today so far and Yesterday now also show the amp-hours into and out of the battery under the net figure. Today is lower on "out" until midnight because the evening is still to come.'],
+  ['2.2.2', '26 Dec 2026', 'Fix', 'Readings are now collected every 15 minutes: the outside timer runs its new script, at 7, 22, 37 and 52 minutes past each hour.'],
+  ['2.2.1', '26 Dec 2026', 'Fix', 'Text corrected: the outside timer starts the collector every 30 minutes for now (15 minutes needs one more change to the timer).'],
+  ['2.2.0', '26 Dec 2026', 'Feature', 'Readings every 15 minutes. A timer outside GitHub (a Cloudflare Worker) now starts the collector every 15 minutes; GitHub\'s own hourly timer, which often skips hours, stays as a backup. The collector runs on GitHub\'s small runner at a third of the cost, so this fits the free allowance.'],
+  ['2.1.2', '26 Dec 2026', 'Fix', 'Review release, fixes only. A site is flagged red only when the site itself has gone quiet; when the readings are old because the collector has not run, one amber notice says so (no more three red sites after GitHub skips its schedule). Old readings carry their time instead of \'now\', and the lines stop moving after 3 hours. Night lowest shows the night still running before 09:00. Charge count no longer skips a 10-minute reading that arrives late. Get latest says when the collector run failed. Collector: one site\'s outage or a network hiccup no longer stops the others.'],
+  ['2.1.1', '26 Dec 2026', 'Fix', 'Updates itself: when a newer version is published the page reloads once to it, so the home-screen app no longer shows an old cached copy.'],
+  ['2.1.0', '26 Dec 2026', 'Feature', 'Site picture: voltages added (panel, load), load current on the load line, arrows on the lines showing which way the current flows; currents under 1 A with two decimals, like the SolarGuardian app.'],
+  ['2.0.5', '26 Dec 2026', 'Feature', 'Tests: Copy token button, to move the GitHub token on this device to another browser or the home-screen app.'],
+  ['2.0.4', '26 Dec 2026', 'Fix', 'If this device has no GitHub token and the readings are old, the page now says so (instead of silently showing old data).'],
+  ['2.0.3', '26 Dec 2026', 'Fix', 'Brighter green app icon that sits with your other apps (remove and add the home-screen icon again to see it).'],
+  ['2.0.2', '26 Dec 2026', 'Fix', 'Banner without the icon tile: shorter on phones, so the site cards start higher. New light green app icon (remove and add the home-screen icon again to see it).'],
+  ['2.0.1', '26 Dec 2026', 'Fix', 'Site picture: the panel line is straight and level with the battery line, and shows the panel current in amps (worked out from the panel power and voltage).'],
+  ['2.0.0', '26 Dec 2026', 'Major', 'Release 2. Theme button ◐ in the banner: Automatic (follows the phone or computer), Dark or Light, remembered on each device; the status pages, Tests and the manual all follow it. Also in release 2: graphic site pictures with live energy flow, Get latest, weekly and monthly summaries, the Tests section with encrypted sync, and the estimated load where it cannot be metered.'],
+  ['1.7.0', '26 Dec 2026', 'Feature', 'Renamed Solar Battery Monitor. Battery drawing: lighter fill colours, and the charge and voltage written straight on the battery, changing colour where they cross the fill line so they stay readable.'],
+  ['1.6.1', '26 Dec 2026', 'Fix', 'Clearer charger in the site picture: drawn as the controller with its display (stage, and a bolt that lights up orange while it charges) and its terminal screws.'],
+  ['1.6.0', '26 Dec 2026', 'Feature', 'Stable: the load wired to the battery (steady) is now estimated from the times the battery is full, when everything the charger delivers goes to the load. Stable gets a charge count, no-sun reserve, battery current, load figures and Out Ah, all marked as estimated. The no-sun reserve on every card now uses the night-time drain, the real cost of a day without sun.'],
+  ['1.5.0', '26 Dec 2026', 'Feature', 'Get latest: ↻ starts the collector on GitHub and shows readings a few minutes old about a minute later; it also runs by itself when the page opens with data older than 30 minutes. Needs the GitHub token from Tests with Actions read and write.'],
+  ['1.4.0', '25 Dec 2026', 'Feature', 'Graphic Now page: each site drawn as panel, charger, battery and load, with the battery filled to its charge, moving lines showing where the energy flows and the watts and amps on them; a 24-hour mini chart of charge (or voltage) with the sun hours; six key figures below.'],
+  ['1.3.0', '25 Dec 2026', 'Feature', 'Renamed Solar battery status. Days section: Days, Weeks and Months, with totals per week (Monday to Sunday) and per month, solar energy per day, charge at the end of each period; incomplete periods are marked.'],
+  ['1.2.0', '25 Dec 2026', 'Feature', 'New Tests section: the Battery test bench (plan a DL24 test, record, results, tools) is now part of this app, with the same unlock and bottom bar. Test records are encrypted with your passphrase and synced between devices through the private solar repository when a GitHub token is added.'],
+  ['1.1.0', '25 Dec 2026', 'Feature', 'Every site card has the same layout: a charge headline with a bar, then the same ten figures. Vegetable Garden charge is now counted like Hay House, starting again from full each time the charger reaches Float; Stable shows whether its charger reached Float (its load is not metered). Charge counts never go above full.'],
+  ['1.0.1', '25 Dec 2026', 'Fix', 'Site cards line up with each other; shorter battery labels; units no longer break onto a new line; sites without a charge estimate show today\'s highest voltage instead of repeating the battery voltage; where the load is not metered, the card shows the charging current instead of "Idle".'],
+  ['1.0.0', '25 Dec 2026', 'Major', 'First release: status of each site, charts for the last 7 days, a daily table for 30 days, encrypted data, automatic refresh every 5 minutes.']
+];
+const STALE_H = 3;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const S = {data: null, key: null, enc: null, site: 0, dsite: 0, range: 24, tab: 'now', lab: [], busy: false};
+const store = {
+  get(k) { try { return localStorage.getItem(k) } catch (e) { return null } },
+  set(k, v) { try { localStorage.setItem(k, v) } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k) } catch (e) {} }
+};
+try { const r = +store.get('solar.range'); if ([24, 72, 168, 8760].includes(r)) S.range = r } catch (e) {}
+S.dper = ['day', 'week', 'month'].includes(store.get('solar.dper')) ? store.get('solar.dper') : 'day';
+
+/* ---------- crypto ---------- */
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const ub64 = buf => { let s = ''; new Uint8Array(buf).forEach(b => s += String.fromCharCode(b)); return btoa(s) };
+async function fetchEnc() {
+  let r;
+  try { r = await fetch('data.enc?t=' + Date.now(), {cache: 'no-store'}) }
+  catch (e) { throw new Error('No connection, and no readings are saved on this device yet.') }
+  if (!r.ok) throw new Error(r.status === 404 ? 'No data published yet.' : 'Could not load the data (HTTP ' + r.status + ').');
+  const enc = await r.json();
+  S.offline = r.headers.get('x-solar-offline') === '1';   // the copy kept on this device (sw.js): the network did not answer
+  if (!S.offline) appUpdate(enc.app);
+  return enc;
+}
+// A newer version is published: load it from an address that names the version, so the phone cannot answer with its
+// stored copy of the old page (home-screen apps have no reload button). This happens from whatever address the old copy
+// was opened; the address then carries the version, so it cannot loop. If that address still gives an old page
+// (the new one was not out yet), it is asked for once more, and then left alone.
+function appUpdate(v) {
+  if (!v || v === VERSION) return;
+  const u = new URL(location.href);
+  if (u.searchParams.get('v') === v) {
+    try { if (sessionStorage.getItem('solar.retried') === v) return; sessionStorage.setItem('solar.retried', v) } catch (e) { return }
+    u.searchParams.set('r', Date.now());
+  } else { u.searchParams.set('v', v); u.searchParams.delete('r') }
+  location.replace(u.pathname + u.search + u.hash);
+}
+async function derive(pass, enc, extractable) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(enc.salt), iterations: enc.iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, extractable, ['encrypt', 'decrypt']);
+}
+async function decrypt(key, enc) {
+  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(enc.iv)}, key, b64(enc.ct));
+  const stream = new Blob([pt]).stream().pipeThrough(new DecompressionStream('deflate'));
+  return JSON.parse(await new Response(stream).text());
+}
+async function savedKey() {
+  const k = store.get('solar.key');
+  if (!k) return null;
+  try { return await crypto.subtle.importKey('raw', b64(k), {name: 'AES-GCM'}, false, ['encrypt', 'decrypt']) } catch (e) { return null }
+}
+
+/* ---------- time helpers (sites are in Italy) ---------- */
+let TZ = 'Europe/Rome', fParts, fDay, fTime, fFull;
+function setTz(tz) {
+  TZ = tz || TZ;
+  fParts = new Intl.DateTimeFormat('en-GB', {timeZone: TZ, weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+  fDay = new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'});
+  fTime = new Intl.DateTimeFormat('en-GB', {timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+  fFull = new Intl.DateTimeFormat('en-GB', {timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+}
+setTz(TZ);
+const parseT = s => new Date(String(s).replace(/Z$/, '').replace(/(T\d\d:\d\d)$/, '$1:00') + 'Z');
+// the short form for the top bar: "just now", "5 min ago", "3 hr ago", "2 days ago"
+function agoBar(ms) {
+  const m = Math.max(0, Math.floor(ms / 60000));
+  return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 2880 ? Math.floor(m / 60) + ' hr ago' : Math.floor(m / 1440) + ' days ago';
+}
+function ago(ms) {
+  const m = Math.max(0, Math.round(ms / 60000));
+  if (m < 2) return 'just now';
+  if (m < 60) return m + ' min ago';
+  const h = m / 60;
+  if (h < 48) return (h < 10 ? h.toFixed(1).replace('.0', '') : Math.round(h)) + ' h ago';
+  return Math.round(h / 24) + ' days ago';
+}
+const localDate = d => fDay.format(d);
+const longDay = iso => iso.length === 7   // "10 Dec 2026"; a month only ("2025-02" -> "Feb 2025") when the day is not known
+  ? new Date(iso + '-15T12:00:00Z').toLocaleDateString('en-GB', {month: 'short', year: 'numeric', timeZone: 'UTC'})
+  : new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'});
+// A load that was wired straight to the battery until a known moment (s.load_was_est: {a, until}): the readings
+// up to then use its estimated steady current, later ones are metered by the controller.
+const estUntil = s => s.load_was_est ? parseT(s.load_was_est.until) : null;
+// s.load_steady ({a, src, usual}): a load that draws in pulses the controller cannot read. It is measured from the
+// charger, stretch by stretch between two full batteries (tools/summary.py load_stretches); `a` is what is taken
+// since the last full battery ('days': the typical measured day lately, 'usual': the usual figure), and
+// s.load_check compares the measured days with the usual figure.
+const amps3 = a => num(a, a < 1 ? 3 : 2).replace(/0$/, '') + ' A';
+const nowHow = e => amps3(e.a) + (e.src === 'days' ? ' (the typical measured day lately)' : ' (its usual figure)');
+// The Load check row of a site card: the measured days against the usual figure.
+const checkRow = k => {
+  if (!k) return '';
+  const days = n => n + '\u00a0' + (n === 1 ? 'day' : 'days');
+  const found = k.n ? 'Measured from the charger: ' + amps3(k.typ) + (k.n > 1 ? ' on a typical day (' + days(k.n) + ' measured of the last ' + k.window + ': ' + amps3(k.lo).replace(' A', '') + ' to ' + amps3(k.hi) + ')' : ' on the one day measured of the last ' + k.window) : '';
+  const more = k.holds === false && k.typ > k.a;
+  const head = k.holds ? '<span class="dot good"></span>As usual' : k.holds === false ? '<span class="dot warn"></span>' + (more ? 'Higher than usual' : 'Lower than usual') : 'No verdict yet';
+  const text = k.holds ? found + '. The usual is ' + amps3(k.a) + '.'
+    : k.holds === false ? found + ', against the usual ' + amps3(k.a) + '. ' + (more ? 'The load is taking more (an energizer does on a wet or overgrown fence), or the battery was catching up after days without sun.' : 'The load is taking less than it used to.')
+    : (k.n ? found + '. ' : '') + 'A verdict needs ' + k.need + ' days that end with a full battery in the last ' + k.window + '; the usual ' + amps3(k.a) + ' is used meanwhile.';
+  return '<div class="wide loadchk" title="From one full battery to the next, everything the charger delivered went to the load. Measured on every day the battery gets full; as usual means the typical day of the last ' + k.window + ' is within ' + Math.round(100 * k.tol) + ' % of the usual figure"><dt>Load check</dt><dd>' + head + '<small>' + esc(text) + '</small></dd></div>';
+};
+const estDay = (s, iso) => !!s.load_est || !!s.load_steady || (!!s.load_was_est && iso <= localDate(estUntil(s)));   // is this day's "out" (partly) an estimate?
+const dayName = iso => { const d = new Date(iso + 'T12:00:00Z'); return d.toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC'}) };
+
+/* ---------- number helpers ---------- */
+const num = (x, d = 1) => { if (x == null || isNaN(x)) return '–'; const t = Math.abs(x).toFixed(d); return (x < 0 && +t ? '−' : '') + t };      // never a minus before nothing
+const sgn = (x, d = 1) => { if (x == null) return '–'; const r = Math.abs(x).toFixed(d); return (+r === 0 ? '' : x > 0 ? '+' : '−') + r; };   // an amount that rounds to nothing carries no sign
+const W = x => x == null ? '–' : (x < 10 ? (+x).toFixed(1) : Math.round(x)) + ' W';
+const lvlRank = {good: 0, info: 0, warn: 1, bad: 2};
+
+/* ---------- site logic ---------- */
+function siteView(s) {
+  const L = s.latest || {}, now = Date.now();
+  const alerts = (s.alerts || []).filter(a => !/^no data for/.test(a[1])).map(a => ({lvl: a[0], msg: a[1].replace(/(\d) (?=(°C|V|A|%)(?![\w]))/g, '$1\u00a0')}));      // a figure keeps its unit beside it
+  const tLast = L.time_utc ? parseT(L.time_utc) : null;
+  const ageH = tLast ? (now - tLast) / 3600000 : Infinity;
+  // Silent = the site had sent nothing for 3 h when the collector last looked. Readings that are old only
+  // because the collector has not run say nothing about the site: that is a page notice (collectorStale).
+  const gen = S.data && S.data.generated_utc ? +parseT(S.data.generated_utc) : now;
+  const silent = !tLast || gen - tLast > STALE_H * 3600000;
+  if (silent) alerts.unshift({lvl: 'bad', msg: tLast ? 'No readings from this site since ' + fFull.format(tLast) : 'No readings yet'});
+  let lvl = 'good';
+  alerts.forEach(a => { if (lvlRank[a.lvl] > lvlRank[lvl]) lvl = a.lvl });
+  const today = localDate(new Date()), yest = localDate(new Date(now - 86400000));
+  const day = d => (s.days || []).find(x => x.d === d);
+  // days without sun: charge left (lithium keeps 10 % in reserve) / what a sunless day costs (night drain x 24 h)
+  let reserve = null;
+  if (s.estimate && s.capacity_ah && s.drain_a > 0.02) {
+    const keep = s.chemistry === 'lfp' ? 0.1 : 0;
+    reserve = Math.max(0, (s.estimate.ah_left - keep * s.capacity_ah) / (s.drain_a * 24));
+  }
+  return {s, L, alerts, lvl, tLast, ageH, silent, td: day(today), yd: day(yest), reserve};
+}
+// the collector itself has not run for a while (GitHub skipped its schedule, or it is failing)
+function collectorStale() {
+  const g = parseT(S.data.generated_utc), ms = Date.now() - g;
+  return ms > STALE_H * 3600000 ? {since: g, age: ago(ms).replace(' ago', '')} : null;
+}
+const COLD = /too cold to charge|charges again at/;      // the two ways in which the collector tells that one
+const worst = alerts => alerts.slice().sort((a, b) => lvlRank[b.lvl] - lvlRank[a.lvl])[0];
+const lvlWord = {good: 'OK', warn: 'Check', bad: 'Act now'};
+
+/* ---------- header ---------- */
+function renderHeader() {
+  const D = S.data, views = D.sites.map(siteView);
+  const g = parseT(D.generated_utc);
+  $('asof').textContent = fFull.format(g);
+  $('when').textContent = agoBar(Date.now() - g);   // when the collector last refreshed what this page shows
+  const newest = Math.max(...views.map(v => v.tLast ? +v.tLast : 0));
+  $('age').textContent = 'Italy time · readings ' + (newest ? ago(Date.now() - newest) : '–');
+  const bad = views.filter(v => v.lvl === 'bad'), warn = views.filter(v => v.lvl === 'warn');
+  const old = collectorStale(), out = [];
+  // Nothing while every site is OK. This line is the only place at the top that tells an alert (3.0.1: a box under it said
+  // the same once more); every site's own alerts stand in its tile, also when it is shut.
+  if (S.offline) out.push({name: 'Offline', text: old ? 'the readings saved on this device are ' + old.age + ' old' : 'showing the readings saved on this device'});
+  else if (old) out.push({name: 'Readings ' + old.age + ' old', text: store.get('solar.ghtoken') ? 'tap ↻ to fetch new ones' : 'to fetch new ones, add your GitHub token in Settings › Sync and backup'});
+  const first = bad[0] || warn[0], n = bad.length + warn.length - 1;
+  if (first) out.push({name: first.s.name, dot: first.lvl, site: first.s.slug, text: worst(first.alerts).msg, more: n ? n + ' more site' + (n > 1 ? 's' : '') + ' to check' : ''});
+  if (nStopped) out.push({name: 'Notifications', text: 'have stopped on this device. Switch them off and on again in Settings'});
+  tell(out);
+}
+// The bars under the top bar, one for each thing to know: {name, dot, site, text or html, more}. A tap on one that names a site opens its tile.
+function tell(list) {
+  const box = $('lede'), h = list.map(x => '<div class="say"' + (x.site ? ' data-site="' + esc(x.site) + '"' : '') + '>' + (!x.name ? '' : (x.site ? '<button class="n" title="Open this site’s tile">' : '<span class="n">') + (x.dot ? '<span class="dot ' + esc(x.dot) + '"></span>' : '') + esc(x.name) + (x.site ? '</button>' : '</span>')) +
+    '<span class="t">' + (x.html || esc(x.text)) + (x.more ? '<span class="m">' + esc(x.more) + '</span>' : '') + '</span></div>').join('');
+  if (box._h !== h) { box._h = h; box.innerHTML = h }
+}
+function goSite(slug) {
+  if (S.tab !== 'now') setTab('now', true);
+  const card = $('site-' + slug);
+  if (!card) return;
+  if (isPhone() && card.classList.contains('shut')) toggleSite(card);
+  card.scrollIntoView({block: 'start', behavior: window.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
+}
+$('lede').addEventListener('click', e => { const b = e.target.closest('.say[data-site]'); if (b) goSite(b.dataset.site) });
+
+/* ---------- Now ---------- */
+function renderNow() {
+  const views = S.data.sites.map(siteView);
+  $('sites').innerHTML = views.map((v, i) => siteCard(v, i)).join('');
+  drawSparks();
+}
+/* The system picture, soft 3D: sun or moon over the panel, charger, battery and load. Every gradient, clip and
+   filter id starts with the site's slug, because the three pictures share one page. */
+function sysPicture(v, pct, headline) {
+  const {s, L} = v, sp = '\u00a0', id = 'sp-' + s.slug + '-', U = n => 'url(#' + id + n + ')';
+  const pv = L.pv_w || 0, a = L.battery_a, load = L.load_w;
+  const charging = a != null && a > 0.05, using = a != null && a < -0.05;
+  const sunUp = pv >= 1;                                             // the panel is producing
+  const light = L.pv_v != null ? L.pv_v >= 5 : sunUp;                // the panel sees daylight (at night it reads under 1 V)
+  const fillH = Math.round(124 * Math.max(0, Math.min(100, pct)) / 100), top = 156 - fillH;
+  const cold = L.battery_temp != null && v.alerts.some(a => COLD.test(a.msg));      // until the controller charges again, at 2 °C (tools/summary.py)
+  const amp = x => (x < 1 ? num(x, 2) : num(x, 1)) + sp + 'A';
+  const est = s.load_est, chA = est ? L.charger_a : null;
+  const live = v.ageH <= STALE_H;                                   // older than that: values only, no moving lines
+  const at = v.tLast && v.ageH * 60 > 20 ? fTime.format(v.tLast) : 'now';   // "solar now", or "solar 08:42" once it is old
+  const flowBat = !live ? '' : s.load_on_battery ? ((est ? chA > 0.05 : charging) ? 'on' : '') : (charging ? 'on' : using ? 'on rev' : '');
+  const flowLoad = live && !s.load_on_battery && load != null && load >= 0.2 ? 'on' : '';
+  const ampTxt = est ? (chA > 0.05 ? '+' + amp(chA) : '') : a == null ? '' : (s.load_steady ? '≈' : '') + (charging ? '+' + amp(a) : using ? '−' + amp(-a) : '0' + sp + 'A');
+  // arrowhead on a wire: which way the current flows
+  // it travels along its line at the speed of the dashes (28 units in 1.1 s); d = half the distance it travels
+  const arrow = (x, y, deg, d) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + deg + ')"><path class="arrow mv" style="--d:' + d + 'px;animation-duration:' + (2 * d * 1.1 / 28).toFixed(2) + 's" d="M-4.5,-5 L5,0 L-4.5,5 Z"/></g>';
+  const vBat = L.battery_v, loadA = !s.load_on_battery && L.load_a != null ? L.load_a : null;
+  const vLoad = loadA > 0.02 && load ? load / loadA : vBat;
+  const chOn = sunUp && (L.charge_state || 0) > 0;
+  const stage = {0: 'No charge', 1: 'Float', 2: 'Boost', 3: 'Equalise'}[L.charge_state] || '–';
+  const lit = !!(flowLoad || s.load_on_battery);                    // the lamp glows while the load draws
+  const st = (o, c, op) => '<stop offset="' + o + '" style="stop-color:' + c + (op != null ? ';stop-opacity:' + op : '') + '"/>';
+  // Everything that shines is painted with the page's own fade (2.26.0, --ring-a/b/c, the same as Home Sentinel's dials):
+  // no colour of a state in the picture. What the state is, the dot, the pill and the alert line say.
+  const fade = mid => st(0, 'var(--ring-a)') + st(mid, 'var(--ring-b)') + st(1, 'var(--ring-c)');
+  let g = '<svg class="sys" viewBox="0 0 360 200" role="img" aria-label="' + esc(s.name + ': ' + (sunUp ? 'solar ' + Math.round(pv) + ' W' : light ? 'daylight, no solar power' : 'night') + ', battery ' + headline + ', ' + (charging ? 'charging' : using ? 'discharging' : 'idle')) + '">';
+  g += '<defs>' +
+    '<radialGradient id="' + id + 'sun" cx=".38" cy=".34" r=".8">' + st(0, 'var(--ring-hi)') + st(.5, 'var(--ring-c)') + st(1, 'var(--ring-b)') + '</radialGradient>' +
+    '<radialGradient id="' + id + 'glow">' + st(0, 'var(--ring-c)', .5) + st(.55, 'var(--ring-c)', .14) + st(1, 'var(--ring-c)', 0) + '</radialGradient>' +
+    '<radialGradient id="' + id + 'moon" cx=".3" cy=".28" r=".95">' + st(0, 'var(--ring-hi)') + st(.6, 'var(--ring-c)') + st(1, 'var(--ring-b)') + '</radialGradient>' +
+    '<radialGradient id="' + id + 'mglow">' + st(0, 'var(--ring-c)', .32) + st(1, 'var(--ring-c)', 0) + '</radialGradient>' +
+    '<linearGradient id="' + id + 'cell" x1="0" y1="0" x2=".7" y2="1">' + (light ? st(0, 'var(--ring-c)') + st(.45, 'var(--ring-b)') + st(1, 'var(--ring-a)') : st(0, 'var(--k-cell1)') + st(1, 'var(--k-cell2)')) + '</linearGradient>' +
+    '<linearGradient id="' + id + 'frame" x1="0" y1="0" x2="0" y2="1">' + st(0, 'var(--k-frame1)') + st(1, 'var(--k-frame2)') + '</linearGradient>' +
+    '<linearGradient id="' + id + 'box" x1="0" y1="0" x2="0" y2="1">' + st(0, 'var(--k-box1)') + st(1, 'var(--k-box2)') + '</linearGradient>' +
+    '<linearGradient id="' + id + 'lcd" x1="0" y1="0" x2="1" y2="1">' + (chOn ? st(0, '#0f3038') + st(1, '#1e5a66') : st(0, '#242f35') + st(1, '#33424a')) + '</linearGradient>' +
+    '<linearGradient id="' + id + 'lvl" gradientUnits="userSpaceOnUse" x1="282" y1="156" x2="320" y2="28">' + fade(.3) + '</linearGradient>' +
+    '<linearGradient id="' + id + 'glass" x1="0" y1="0" x2="1" y2="0">' + st(0, 'var(--k-glass1)') + st(.3, 'var(--k-glass2)') + st(.7, 'var(--k-glass3)') + st(1, 'var(--k-glass4)') + '</linearGradient>' +
+    '<linearGradient id="' + id + 'cap" x1="0" y1="0" x2="1" y2="0">' + st(0, 'var(--k-cap1)') + st(.4, 'var(--k-cap2)') + st(1, 'var(--k-cap1)') + '</linearGradient>' +
+    '<radialGradient id="' + id + 'bulb" cx=".4" cy=".35" r=".8">' + (lit ? st(0, 'var(--ring-hi)') + st(.6, 'var(--ring-c)') + st(1, 'var(--ring-b)') : st(0, 'var(--k-glass2)') + st(1, 'var(--k-glass4)')) + '</radialGradient>' +
+    '<radialGradient id="' + id + 'screw" cx=".35" cy=".3" r=".9">' + st(0, 'var(--k-screw1)') + st(1, 'var(--k-screw2)') + '</radialGradient>' +
+    '<filter id="' + id + 'bl" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="2.6"/></filter>' +
+    '<filter id="' + id + 'sh" x="-30%" y="-20%" width="160%" height="140%"><feGaussianBlur stdDeviation="2.6"/></filter>' +
+    '<clipPath id="' + id + 'pc"><path d="M26.4,36.8 L89.6,36.8 L96.6,75.4 L19.4,75.4 Z"/></clipPath>' +
+    '<clipPath id="' + id + 'wc"><rect x="270" y="28" width="62" height="128" rx="9"/></clipPath>' +
+    '<mask id="' + id + 'mm"><rect x="6" y="7" width="28" height="28" fill="#000"/><circle cx="20" cy="21" r="10.5" fill="#fff"/><circle cx="25.2" cy="17.6" r="8.8" fill="#000"/></mask>' +
+    '</defs>';
+  // wires first, so the boxes sit on top
+  g += '<path class="wire' + (sunUp && live ? ' on' : '') + '" d="M98,66 L136,66"/>';
+  g += '<path class="wire ' + flowBat + '" d="M214,66 L262,66"/>';
+  if (s.load_on_battery) g += '<path class="wire ' + (!est ? 'unk' : live ? 'on' : '') + '" d="M262,154 L190,154"/>';   // a load wired straight to the battery: same lamp, fed from the battery
+  else g += '<path class="wire ' + flowLoad + '" d="M175,94 L175,140"/>';
+  if (sunUp && live) g += arrow(117, 66, 0, 12);
+  if (flowBat) g += arrow(238, 66, flowBat.includes('rev') ? 180 : 0, 17);
+  if (s.load_on_battery && est && live) g += arrow(226, 154, 180, 29);
+  if (flowLoad) g += arrow(175, 117, 90, 15);
+  // panel: a framed slab with glass cells, lit in daylight and dark at night
+  g += '<ellipse cx="58" cy="88" rx="45" ry="3.6" fill="#000" style="opacity:var(--k-ground)" filter="' + U('bl') + '"/>';
+  g += '<path d="M16,78 L100,78 L100,82 Q100,84.5 97.5,84.5 L18.5,84.5 Q16,84.5 16,82 Z" fill="var(--k-frame3)"/>';
+  g += '<path d="M24,34 L92,34 L100,78 L16,78 Z" fill="' + U('frame') + '" stroke="' + U('frame') + '" stroke-width="2" stroke-linejoin="round"/>';
+  g += '<path d="M26.4,36.8 L89.6,36.8 L96.6,75.4 L19.4,75.4 Z" fill="' + U('cell') + '"/>';
+  if (sunUp) g += '<path d="M40,36 L58,36 L40,76 L22,76 Z" fill="#fff" opacity=".17" clip-path="' + U('pc') + '"/>';
+  g += '<path d="M47.5,36.8 L45.1,75.4 M68.5,36.8 L70.9,75.4 M22.9,56 L93.1,56" stroke="var(--k-frame1)" stroke-width="1.5" opacity=".9"/>';
+  // sun while the panel sees daylight (glowing while it produces), moon and stars at night
+  if (light) {
+    let r = ''; for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4; r += 'M' + (22 + 13.5 * Math.cos(an)).toFixed(1) + ',' + (22 + 13.5 * Math.sin(an)).toFixed(1) + 'L' + (22 + 17.5 * Math.cos(an)).toFixed(1) + ',' + (22 + 17.5 * Math.sin(an)).toFixed(1); }
+    g += '<g' + (sunUp ? '' : ' opacity=".55"') + '>' + (sunUp ? '<circle cx="22" cy="22" r="21" fill="' + U('glow') + '"/>' : '') +
+      '<path d="' + r + '" stroke="var(--ring-c)" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+      '<circle cx="22" cy="22" r="10" fill="' + U('sun') + '" stroke="var(--ring-b)" stroke-width=".6"/><ellipse cx="18.8" cy="18" rx="3.6" ry="2.2" fill="#fff" opacity=".55" transform="rotate(-28 18.8 18)"/></g>';
+  } else {
+    const star = (x, y, z) => '<path d="M0,' + (-z) + ' Q0,0 ' + z + ',0 Q0,0 0,' + z + ' Q0,0 ' + (-z) + ',0 Q0,0 0,' + (-z) + ' Z" transform="translate(' + x + ' ' + y + ')" fill="var(--ring-c)"/>';
+    g += '<circle cx="20" cy="21" r="19" fill="' + U('mglow') + '"/><circle cx="20" cy="21" r="10.5" fill="' + U('moon') + '" mask="' + U('mm') + '"/>' + star(37, 10, 3.4) + star(44, 22, 1.9) + star(27, 4, 1.6);
+  }
+  const pvA = sunUp && L.pv_v > 5 ? pv / L.pv_v : 0;
+  g += '<text class="amp" x="117" y="56" text-anchor="middle">' + esc(pvA >= 0.05 ? amp(pvA) : '0' + sp + 'A') + '</text>';
+  const pvV = L.pv_v != null ? ' · ' + num(L.pv_v, 1) + sp + 'V' : '';
+  g += '<text class="val" x="58" y="102" text-anchor="middle">' + esc(W(pv).replace(' ', sp)) + '</text><text class="lbl" x="58" y="117" text-anchor="middle">' + esc(sunUp ? 'solar ' + at + pvV : light ? 'daylight' + pvV : 'night') + '</text>';
+  // charger: the MPPT controller, with its display (bolt + stage) and its terminal screws (panel, battery, load)
+  g += '<rect x="137" y="39.5" width="76" height="57" rx="10" fill="#000" style="opacity:var(--k-shadow)" filter="' + U('sh') + '"/>';
+  g += '<rect x="136" y="36" width="78" height="58" rx="10" fill="' + U('box') + '" stroke="var(--k-edge)" stroke-width="1"/>';
+  g += '<path d="M146,37.6 H204" stroke="#fff" stroke-width="1.2" stroke-linecap="round" style="opacity:var(--k-hl)"/>';
+  g += '<rect x="142" y="43" width="66" height="25" rx="4.5" fill="' + U('lcd') + '" stroke="#000" stroke-opacity=".28" stroke-width=".8"/><path d="M145,44.2 h33 l-13.75,22.6 h-28 Z" fill="#fff" opacity=".07"/>';
+  g += '<path d="M153.5,46 L147,57 H151.5 L149.5,65 L157,53.5 H152.5 L155,46 Z" fill="' + (chOn ? '#74c8d0' : '#72838a') + '"/>';
+  g += '<text x="183" y="59.1" text-anchor="middle" style="font-size:' + (stage.length > 6 ? 8.4 : 9.5) + 'px;font-weight:600;fill:' + (chOn ? '#dff3f5' : '#a9b8bd') + '">' + esc(stage) + '</text>';
+  [148, 157, 171, 180, 194, 203].forEach(x => { g += '<circle cx="' + x + '" cy="81" r="3.2" fill="' + U('screw') + '" stroke="var(--k-screwe)" stroke-width=".6"/><path d="M' + (x - 1.9) + ',81h3.8" stroke="var(--k-screwe)" stroke-width=".9"/>'; });
+  if (ampTxt) g += '<text class="amp" x="238" y="56" text-anchor="middle">' + esc(ampTxt) + '</text>';
+  // battery: a glass shell; the level is lit, with a liquid surface on top
+  g += '<rect x="265" y="25.5" width="72" height="139" rx="14" fill="#000" style="opacity:var(--k-shadow)" filter="' + U('sh') + '"/>';
+  g += '<rect x="289" y="12.5" width="24" height="12" rx="3.5" fill="' + U('cap') + '"/><rect x="264" y="22" width="74" height="140" rx="14" fill="' + U('glass') + '" stroke="var(--k-edge)" stroke-width="1.2"/>';
+  g += '<rect x="270" y="28" width="62" height="128" rx="9" fill="var(--k-well)" stroke="#000" stroke-opacity=".10" stroke-width="1"/>';
+  g += '<g clip-path="' + U('wc') + '">' + (fillH > 0 ? '<rect x="270" y="' + top + '" width="62" height="' + (fillH + 2) + '" fill="' + U('lvl') + '"/>' + (fillH >= 8 ? '<ellipse cx="301" cy="' + top + '" rx="31" ry="4.6" fill="var(--ring-hi)"/>' : '') : '') +
+    '<rect x="274" y="30" width="8" height="124" rx="4" fill="#fff" style="opacity:var(--k-gloss)"/></g>';
+  // the reading is drawn twice: in the page's ink, and in a dark ink clipped to the fill, so every digit
+  // keeps its contrast where it crosses the fill line
+  const hdSize = headline.length > 6 ? ' style="font-size:17px"' : headline.length > 4 ? ' style="font-size:19px"' : '';
+  const reading = cls => '<text class="hd' + cls + '" x="301" y="92" text-anchor="middle"' + hdSize + '>' + esc(headline) + '</text>' +
+    '<text class="mid' + cls + '" x="301" y="112" text-anchor="middle">' + esc(num(L.battery_v, 2) + sp + 'V') + '</text>';
+  g += reading('');
+  if (fillH > 0) g += '<clipPath id="' + id + 'fill"><rect x="270" y="' + top + '" width="62" height="' + (fillH + 2) + '"/>' + (fillH >= 8 ? '<ellipse cx="301" cy="' + top + '" rx="31" ry="4.6"/>' : '') + '</clipPath>' +   // the surface belongs to the fill
+    '<g clip-path="' + U('fill') + '">' + reading(' on') + '</g>';
+  g += '<text class="' + (cold ? 'cold' : 'lbl') + '" x="301" y="182" text-anchor="middle"' + (cold ? ' style="font-size:11px;font-weight:600"' : '') + '>' + esc((cold ? 'too cold to charge · ' : '') + num(L.battery_temp, 1) + sp + '°C') + '</text>';
+  // load: a lamp that glows while it draws
+  const lx = 175, ly = 158, by = ly - 4;                            // the lamp sits in the same place at every site
+  g += (lit ? '<circle cx="' + lx + '" cy="' + by + '" r="19" fill="' + U('glow') + '"/>' : '') +
+    '<rect x="' + (lx - 5) + '" y="' + (by + 9.5) + '" width="10" height="3.4" rx="1.4" fill="' + U('cap') + '"/><rect x="' + (lx - 4) + '" y="' + (by + 13.6) + '" width="8" height="3" rx="1.4" fill="' + U('cap') + '"/>' +
+    '<circle cx="' + lx + '" cy="' + by + '" r="11" fill="' + U('bulb') + '" stroke="' + (lit ? 'var(--ring-b)' : 'var(--k-edge)') + '" stroke-width=".7"/>' +
+    '<ellipse cx="' + (lx - 3.6) + '" cy="' + (by - 4.2) + '" rx="3.2" ry="2" fill="#fff" opacity="' + (lit ? .7 : .35) + '" transform="rotate(-30 ' + (lx - 3.6) + ' ' + (by - 4.2) + ')"/>';
+  g += '<text class="val" x="' + (lx - 20) + '" y="' + (ly + 1) + '" text-anchor="end">' + esc(s.load_on_battery ? (est ? '≈' + W(est.a * (L.battery_v || 13.2)).replace(' ', sp) : 'load') : (s.load_steady ? '≈' : '') + W(load).replace(' ', sp)) + '</text>';
+  const vTxt = vLoad != null ? ' · ' + num(vLoad, 1) + sp + 'V' : '';
+  g += '<text class="lbl" x="' + (lx - 20) + '" y="' + (ly + 16) + '" text-anchor="end">' + esc(s.load_on_battery ? (est ? 'load (est.)' + vTxt : 'not metered') : 'load ' + at + vTxt) + '</text>';
+  if (loadA != null) g += '<text class="amp" x="182" y="121">' + esc(loadA >= 0.01 ? (s.load_steady ? '≈' : '') + amp(loadA) : '0' + sp + 'A') + '</text>';
+  if (s.load_on_battery && est) g += '<text class="amp" x="226" y="144" text-anchor="middle">' + esc('≈' + amp(est.a)) + '</text>';
+  return g + '</svg>';
+}
+function sparkOf(s) {   // the last 24 hours in an open tile: the counted charge, or the battery's voltage, and the sun along the foot
+  const se = s.series || {}, n = 24 * 60 / (se.step_min || 10), counted = se.ah_left && s.capacity_ah;
+  const v = (counted ? se.ah_left.map(x => x == null ? null : 100 * x / s.capacity_ah) : se.battery_v || []).slice(-n), vals = v.filter(x => x != null);
+  if (vals.length < 2) return null;
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  const o = {title: counted ? 'Charge, last 24 hours' : 'Battery voltage, last 24 hours', series: [{v, color: 'var(--ocean)'}], sun: (se.pv_w || []).slice(-n), n: v.length, i0: Math.max(0, (se.battery_v || []).length - n), hours: 24,
+    f: x => fix(x, counted ? 0 : 2), u: counted ? ' %' : ' V', least: .1, said: null};
+  o.said = o.f(lo) + ' to ' + o.f(hi) + o.u;
+  if (counted) o.fixed = [Math.max(0, Math.min(lo, hi - 10)), Math.min(100, Math.max(hi, lo + 10))];
+  return Object.assign(o, {counted});
+}
+function spark(s) {
+  const o = sparkOf(s);
+  return o ? '<div class="spark-h"><span>' + (o.counted ? 'Charge' : 'Battery voltage') + ', last 24 h · <span style="color:var(--ring-c);opacity:.6">▮</span> sun</span><span>' + esc(o.said) + '</span></div><div class="ch" data-spark="' + esc(s.slug) + '" data-h="112"></div>' : '';
+}
+function drawSparks() {   // only what is open: a shut tile has no width to draw on
+  document.querySelectorAll('#sites .ch[data-spark]').forEach(box => { const i = S.data.sites.findIndex(x => x.slug === box.dataset.spark); if (i >= 0 && box.clientWidth) drawChart({...sparkOf(S.data.sites[i]), box, lab: S.lab[i]}) });
+}
+const isPhone = () => window.matchMedia('(max-width:760px)').matches;
+function openSites() { try { const a = JSON.parse(store.get('solar.open') || '[]'); return Array.isArray(a) ? a : [] } catch (e) { return [] } }
+function toggleSite(card) {
+  const slug = card.dataset.slug, open = card.classList.contains('shut');   // shut now, so it opens
+  card.classList.toggle('shut', !open);
+  card.classList.toggle('opening', open);
+  const h = card.querySelector('.site-h');
+  const lab = h.getAttribute('aria-label');
+  h.setAttribute('aria-expanded', open);
+  if (lab) h.setAttribute('aria-label', lab.replace(open ? 'Show the details' : 'Hide the details', open ? 'Hide the details' : 'Show the details'));
+  const list = openSites().filter(x => x !== slug);
+  if (open) list.push(slug);
+  store.set('solar.open', JSON.stringify(list));
+  if (open) drawSparks();
+}
+function siteCard(v, i) {
+  const {s, L} = v, sp = '\u00a0';
+  const when = iso => {
+    const t = parseT(iso), d = localDate(t), today = localDate(new Date()), yest = localDate(new Date(Date.now() - 86400000));
+    return d === today ? 'today ' + fTime.format(t) : d === yest ? 'yesterday ' + fTime.format(t) : 'on ' + dayName(d);
+  };
+  let pct, headline, note;
+  if (s.estimate) {
+    const e = s.estimate; pct = e.pct; headline = pct + sp + '%';
+    note = 'About ' + Math.round(e.ah_left) + sp + 'Ah of ' + s.capacity_ah + ' left, counted since full ' + esc(e.since === 'fixed' ? 'on ' + dayName(String(s.full_at).slice(0, 10)) : when(e.since_utc)) +
+      (s.load_steady ? ', with the load since then taken as ' + nowHow(s.load_steady) : s.load_est ? ', with the steady load estimated at ' + num(s.load_est.a, 2) + sp + 'A (measured while the battery is full)' : '') + '.';
+  } else {
+    const t = s.last_full_utc ? parseT(s.last_full_utc) : null, h = t ? (Date.now() - t) / 3600000 : Infinity;
+    pct = h <= 30 ? 100 : 0; headline = h <= 30 ? 'Full' : 'Not full';
+    note = (t ? 'Charger in Float ' + esc(when(s.last_full_utc)) : 'No full charge seen yet') + '; the load is not metered, so this battery cannot be counted.';
+  }
+  const td = v.td, yd = v.yd;
+  const unmet = s.load_on_battery && !s.load_est;
+  const day = d => d ? esc(sgn(d.net_ah) + sp + 'Ah') +
+    '<small class="io"><span>' + esc('in' + sp + num(d.in_ah, 1)) + '</span> · <span>' + esc('out' + sp + (unmet ? '–' : (estDay(s, d.d) ? '≈' : '') + num(d.out_ah, 1))) + '</span></small>' +
+    '<small>' + esc(Math.round(d.pv_wh) + sp + 'Wh sun') + '</small>' : '–';
+  const stats = [
+    ['Today so far', day(td)],
+    ['Yesterday', day(yd)],
+    ['No-sun reserve', v.reserve != null ? esc('≈' + Math.round(v.reserve) + sp + (Math.round(v.reserve) === 1 ? 'day' : 'days')) : s.estimate ? '–' : 'not counted'],
+    ['Night lowest', esc(s.night && s.night.v_min != null ? num(s.night.v_min, 2) + sp + 'V' : '–') + (s.night && s.night.running && s.night.v_min != null ? '<small>tonight so far</small>' : '')],
+    ['Highest today', esc(td && td.v_max != null ? num(td.v_max, 2) + sp + 'V' : '–')],
+    ['Controller', esc(num(L.device_temp, 1) + sp + '°C')]
+  ];
+  // Full cycles: all the amp-hours the battery has given out, divided by its rated capacity (how battery life is rated).
+  // Measured from the readings (the collector's, and the older ones fetched once from SolarGuardian); time without
+  // readings is estimated month by month from them (tools/summary.py cycle_count).
+  const c = s.cycles;
+  const perYear = n => n < 10 ? +n.toFixed(1) : Math.round(n);
+  const cyc = c ? '<div class="wide" title="One full cycle = the battery has given out its whole rated capacity (' + esc(c.rated_ah) + ' Ah) once, in one go or in many small parts"><dt>Full cycles</dt><dd>' +
+    esc((c.est ? '≈' : '') + (c.estimated >= 0.5 || c.n >= 100 ? Math.round(c.n) : num(c.n, 1))) +
+    '<small>' + esc('since ' + longDay(c.since) + (c.installed ? ', when the battery went in' : ', when the readings start') +
+      (c.estimated >= 0.05 ? ' (' + num(c.measured, 1) + ' measured from ' + longDay(c.measured_from) + ', ' + num(c.estimated, 1) + ' estimated for the time without readings)' : '') +
+      (c.per_year == null ? '' : c.per_year_kind === 'year' ? ' · ' + perYear(c.per_year) + ' in the last 12 months'
+        : ' · about ' + perYear(c.per_year) + (c.per_year_kind === 'site' ? ' a year, going by this site’s last 12 months' : ' a year at this rate')) +
+      (c.life ? ' · ' + num(100 * c.n / c.life, c.n / c.life < 0.1 ? 2 : 1) + sp + '% of the ' + c.life + ' it is rated for' : '')) + '</small></dd></div>' : '';
+  const told = v.alerts.filter(a => !COLD.test(a.msg));      // the picture says that one, beside the temperature
+  const al = told.length ? '<ul class="site-alerts">' + told.map(a => '<li><span class="dot ' + esc(a.lvl) + '"></span><span>' + esc(a.msg) + '</span></li>').join('') + '</ul>' : '<div></div>';
+  // On the phone a card shows its name, state and picture; a tap opens the rest (class "more"), and the phone remembers it.
+  const open = openSites().includes(s.slug), fold = isPhone();
+  return '<article class="card site' + (open ? '' : ' shut') + '" id="site-' + esc(s.slug) + '" data-slug="' + esc(s.slug) + '">' +
+    '<div class="site-h"' + (fold ? ' role="button" tabindex="0" aria-expanded="' + open + '" aria-label="' + esc(s.name + ': ' + lvlWord[v.lvl] + '. ' + (open ? 'Hide' : 'Show') + ' the details') + '"' : '') + '><span class="dot ' + v.lvl + '"></span><h2>' + esc(s.name) + '</h2><span class="pill ' + v.lvl + '">' + lvlWord[v.lvl] + '</span><span class="chev" aria-hidden="true"></span></div>' +
+    '<p class="sub">' + esc(s.battery || '') + '</p>' +
+    sysPicture(v, pct, headline) +
+    '<p class="note more">' + note + '</p>' +
+    '<div class="more">' + spark(s) + '</div>' +
+    '<dl class="stats more">' + stats.map(x => '<div><dt>' + esc(x[0]) + '</dt><dd>' + x[1] + '</dd></div>').join('') + checkRow(s.load_check) + cyc + '</dl>' + al +
+    '<div class="site-f more"><span>Last reading ' + (v.tLast ? esc(fTime.format(v.tLast)) + ' · ' + esc(ago(Date.now() - v.tLast)) : '–') + '</span>' +
+    '<button class="btn" data-open="' + i + '">Charts ›</button></div></article>';
+}
+
+/* ---------- chart engine (hand-drawn SVG) ---------- */
+const charts = [];
+// The values at the left of every chart (2.28.0, as in Home Sentinel): a few round figures from bot to top with a thin line
+// each. L is where the chart itself begins, right of the longest of them, so that they start under the tile's title.
+const STEPS = [.01, .02, .05, .1, .2, .5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000];
+const textW = (() => { const c = document.createElement('canvas').getContext('2d'); return t => { c.font = '11px "Titillium Web",sans-serif'; return c.measureText(t).width } })();
+const fix = (x, d) => { const t = Math.abs(x).toFixed(d); return (x < 0 && +t !== 0 ? '−' : '') + t };
+function scale(lo, hi, unit) {
+  const step = STEPS.find(q => Math.ceil(hi / q - 1e-6) - Math.floor(lo / q + 1e-6) <= 5) || 5000, bot = Math.floor(lo / step + 1e-6) * step, top = Math.max(bot + step, Math.ceil(hi / step - 1e-6) * step), n = Math.round((top - bot) / step);
+  const ticks = [...Array(n + 1)].map((_, i) => bot + i * step), word = v => (Math.abs(v) < step / 9 ? '0' : fix(v, step < .1 ? 2 : step < 1 ? 1 : 0)) + (unit || '');
+  return {bot, top, ticks, word, L: Math.ceil(Math.max(...ticks.map(v => textW(word(v))))) + 8};
+}
+const axis = (sc, w, Y) => sc.ticks.map(v => '<path class="g" d="M' + sc.L + ' ' + Y(v).toFixed(1) + 'H' + w + '"/><text class="ax" x="' + (sc.L - 7) + '" y="' + (Y(v) + 3.8).toFixed(1) + '" text-anchor="end">' + sc.word(v) + '</text>').join('');
+const svgOpen = (o, w, h) => '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + esc(o.title) + '">';
+// Lines. o: series [{name, v, color}], f (a value in words) and u (its unit), pair (lowest and highest of one thing),
+// lines [{y, word, up}] (limits, in grey with their word, as the fences' alarm in Home Sentinel), months or lab for the time.
+function drawChart(o) {
+  const box = o.box, w = box.clientWidth || 320, h = +box.dataset.h || 170, n = o.n, t = 14, b = 22, ih = h - t - b;
+  if (barTip && barTip.box === box) barTipHide();
+  box._line = null;
+  const all = o.series.flatMap(q => q.v).filter(x => x != null);
+  if (!all.length) { box.innerHTML = '<p class="note">No readings in this period.</p>'; return }
+  let lo = Math.min(...all), hi = Math.max(...all);
+  if (o.zero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0) }
+  if (o.fixed) { lo = o.fixed[0]; hi = o.fixed[1] }
+  if (hi - lo < (o.least || 0)) { const m = (hi + lo) / 2; lo = o.zero && lo >= 0 ? 0 : m - o.least / 2; hi = lo + o.least }
+  const sc = scale(lo, hi, o.tick), L = sc.L, iw = w - L - 1, X = i => L + (n <= 1 ? 0 : i / (n - 1) * iw), Y = v => t + ih - (v - sc.bot) / (sc.top - sc.bot) * ih;
+  let svg = svgOpen(o, w, h) + axis(sc, w, Y);
+  const upright = i => '<path class="g" d="M' + X(i).toFixed(1) + ' ' + t + 'V' + (t + ih) + '"/>';
+  const word = (x, txt) => { const q = textW(txt) / 2; return '<text x="' + Math.max(q, Math.min(w - q, x)).toFixed(1) + '" y="' + (h - 6) + '" text-anchor="middle">' + esc(txt) + '</text>' };
+  // the time: a thin line where a day or a month begins and its name in the middle of it; the hours of one day at their place
+  if (o.hours <= 24) for (let i = 0; i < n; i++) { const q = o.lab[o.i0 + i]; if (q && q.m === 0 && q.h % 6 === 0) svg += (q.h === 0 ? upright(i) : '') + word(X(i), String(q.h).padStart(2, '0')) }
+  else {
+    let cuts = o.months;
+    if (!cuts) { cuts = []; for (let i = 0; i < n; i++) { const q = o.lab[o.i0 + i], k = o.lab[o.i0 + i - 1]; if (q && (i === 0 || !k || k.d !== q.d)) cuts.push({i, txt: o.hours <= 72 ? q.wd + ' ' + q.d : q.wd}) } }
+    const tight = o.months && iw / (n / 4.35) < 24;                          // a narrow phone: every second month has its name
+    cuts.forEach((q, k) => {
+      const end = k + 1 < cuts.length ? cuts[k + 1].i : n - 1, room = X(end) - X(q.i), tw = textW(q.txt);
+      if (q.i > 0) svg += upright(q.i);
+      if (tight ? q.odd && room > 12 : room >= tw + 2) svg += word((X(q.i) + X(end)) / 2, q.txt);
+    });
+  }
+  if (o.sun) { const most = Math.max(1, ...o.sun.filter(x => x != null)); o.sun.forEach((x, i) => { if (x) svg += '<rect class="sun" x="' + X(i).toFixed(1) + '" y="' + (t + ih - 14 * x / most).toFixed(1) + '" width="' + (iw / n + .4).toFixed(1) + '" height="' + (14 * x / most).toFixed(1) + '"/>' }) }
+  (o.marks || []).forEach(k => { svg += '<path class="swap" d="M' + X(k.i).toFixed(1) + ' ' + t + 'V' + (t + ih) + '"/>' });
+  // A limit: a dashed grey line and its word, at the first place beside it that is free of the lines, of the other words and of the time
+  const pts = o.series.flatMap(q => q.v.map((x, i) => x == null ? null : [X(i), Y(x)]).filter(Boolean)), put = [];
+  const lims = (o.lines || []).filter(q => q.y >= sc.bot && q.y <= sc.top);
+  lims.forEach((q, k) => {
+    const y = Y(q.y), next = lims[k + 1], prev = lims[k - 1], near = (a, b) => a && b && b.y < a.y && Y(b.y) - Y(a.y) < 14;      // two limits close together: both words in one line, under the lower one
+    svg += '<path class="lim" d="M' + L + ' ' + y.toFixed(1) + 'H' + w + '"/>';
+    if (near(q, next)) return;
+    if (near(prev, q)) q = {...q, word: prev.word + ' · ' + q.word};
+    const tw = textW(q.word), xs = [L + 5, w - tw - 4, (L + w - tw) / 2], at = [];
+    for (const up of q.up ? [1, 0] : [0, 1]) for (const x of xs) {
+      const top = up ? y - 14 : y + 2, foot = top + 12; if (top < t - 6 || foot > t + ih - 1) continue;
+      at.push({x, y: up ? y - 4.5 : y + 11.5, top, foot, hits: pts.filter(z => z[0] > x - 3 && z[0] < x + tw + 3 && z[1] > top - 1 && z[1] < foot + 1).length + 1000 * put.filter(z => z.x < x + tw && x < z.x + z.tw && z.top < foot && top < z.foot).length});
+    }
+    const best = at.length ? at.reduce((m, z) => z.hits < m.hits ? z : m) : null; if (best) put.push({...best, tw, word: q.word});
+  });
+  const words = put.map(z => '<text class="lim-t" x="' + z.x.toFixed(1) + '" y="' + z.y.toFixed(1) + '">' + esc(z.word) + '</text>').join('');
+  const two = o.series.length > 1;
+  // The highest stands on its value and the lowest hangs from it, so that neither covers the other where they are close.
+  o.series.forEach((q, k) => {
+    let d = '', on = false;
+    q.v.forEach((x, i) => { if (x == null) { on = false; return } d += (on ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(x).toFixed(1) + (on || q.v[i + 1] != null ? '' : 'h.1'); on = true });
+    svg += '<path class="ln' + (two ? ' two' : '') + '" stroke="' + q.color + '"' + (o.pair ? ' transform="translate(0 ' + (k ? -.6 : .6) + ')"' : '') + ' d="' + d + '"/>';
+  });
+  box.innerHTML = svg + words + '<path class="mk" d=""/></svg>';
+  box._line = {o, n, L, iw, X, t, foot: t + ih};
+}
+// What the box over a chart says for one moment: one value, "lowest – highest", or each line's name and value.
+function lineSays(o, i) {
+  const v = o.series.map(q => q.v[i]);
+  if (v.every(x => x == null)) return 'no reading';
+  const one = x => x == null ? '–' : o.f(x);
+  return (o.pair ? '<b>' + esc(one(v[0])) + ' – ' + esc(one(v[1])) + '</b>' : o.series.length > 1 ? o.series.map((q, k) => esc(q.name) + ' <b>' + esc(one(v[k])) + '</b>').join(' · ') : '<b>' + (o.apx || '') + esc(one(v[0])) + '</b>') + esc(o.u || '') + (o.more ? esc(o.more(v[0])) : '');
+}
+function drawBars(o) {
+  const box = o.box, w = box.clientWidth || 320, h = +box.dataset.h || 192, n = o.v.length, t = 30, b = 22, ih = h - t - b;   // 30 px over the tallest bar: room for the box
+  if (barTip && barTip.box === box) barTipHide();
+  box.classList.add('bars');
+  if (!n) { box.innerHTML = '<p class="note">No days yet.</p>'; return }
+  const all = o.v.filter(x => x != null), sc = scale(Math.min(0, ...all), Math.max(1, ...all)), L = sc.L, iw = w - L, bw = iw / n, Y = v => t + ih - (v - sc.bot) / (sc.top - sc.bot) * ih;
+  let svg = svgOpen(o, w, h) + axis(sc, w, Y);
+  const every = Math.ceil(n / Math.max(3, Math.floor(iw / 46)));
+  o.v.forEach((x, i) => {
+    const cx = L + bw * i + bw / 2;
+    if ((n - 1 - i) % every === 0) { const q = textW(o.lab[i].short) / 2; svg += '<text x="' + Math.min(w - q, cx).toFixed(1) + '" y="' + (h - 6) + '" text-anchor="middle">' + esc(o.lab[i].short) + '</text>' }
+    if (x == null) return;
+    const y0 = Y(0), y1 = Y(x), col = o.color ? o.color(x) : 'var(--ocean)';
+    // the same shape in the tile's colour, so that a pale bar does not let the scale's lines through; the bar; then its
+    // place across the chart: a finger anywhere in that place, at any height, means this bar
+    const at = ' x="' + (L + bw * i + Math.max(1, bw * 0.15)).toFixed(2) + '" width="' + Math.max(1, bw * 0.7).toFixed(2) + '" y="' + Math.min(y0, y1).toFixed(2) + '" height="' + Math.max(1, Math.abs(y1 - y0)).toFixed(2) + '" rx="2"';
+    svg += '<rect class="under"' + at + '/><rect class="b' + (o.faint && o.faint(i) ? ' part' : '') + '"' + at + ' fill="' + col + '"/>' +
+      '<rect class="hit" data-l="' + esc(o.lab[i].full) + '" data-v="' + esc(o.fmtTip(x, i)) + '" x="' + (L + bw * i) + '" y="' + t + '" width="' + bw + '" height="' + ih + '"/>';
+  });
+  if (sc.bot < 0) svg += '<path class="base" d="M' + L + ' ' + Y(0).toFixed(1) + 'H' + w + '"/>';
+  box.innerHTML = svg + '</svg>';
+  box.dataset.u = o.unit || '';
+}
+// A bar's value under the finger or the pointer (2.24.0; the code is Home Sentinel's enTipAt). The bar whose place the
+// finger is over, by its position across the chart alone (a finger that drifts up or down keeps its bar): that bar
+// strong, the others paler, a small box over it. The box stays inside its tile and under the tile's title.
+let barTip = null, barTipTimer = 0, barTouch = null;
+function barTipHide() { clearTimeout(barTipTimer); if (!barTip) return; barTip.box.classList.remove('pick'); if (barTip.bar) barTip.bar.classList.remove('on'); if (barTip.mk) barTip.mk.setAttribute('d', ''); barTip.tip.remove(); barTip = null }
+// On a line chart (2.28.0) the same box stands over the chart, with an upright line at its moment.
+function lineTipAt(box, x) {
+  const D = box._line, r = box.getBoundingClientRect(); if (!D || x < r.left + D.L - 8) return barTipHide();
+  const i = Math.max(0, Math.min(D.n - 1, Math.round((x - r.left - D.L) / D.iw * (D.n - 1))));
+  if (barTip && barTip.box === box && barTip.hit === i) return;
+  barTipHide();
+  const q = D.o.lab[D.o.i0 + i], tile = box.closest('.card').getBoundingClientRect(), tip = document.createElement('div'), mk = box.querySelector('.mk');
+  tip.className = 'bar-tip'; tip.innerHTML = '<span>' + esc(q ? q.full : '') + '</span>' + lineSays(D.o, i);
+  box.appendChild(tip); mk.setAttribute('d', 'M' + D.X(i).toFixed(1) + ' ' + D.t + 'V' + D.foot);
+  if (tip.offsetWidth > tile.width - 16) tip.classList.add('long');
+  const w = tip.offsetWidth, under = box.closest('.card').querySelector('h2').getBoundingClientRect().bottom - r.top;
+  tip.style.left = Math.max(tile.left + w / 2 + 8, Math.min(tile.right - w / 2 - 8, r.left + D.X(i))) - r.left + 'px'; tip.style.top = Math.max(D.t - 4, under + 2 + tip.offsetHeight) + 'px';   // never over the title
+  barTip = {box, hit: i, tip, mk};
+}
+function barTipAt(box, x) {
+  clearTimeout(barTipTimer);
+  if (!box.classList.contains('bars')) return lineTipAt(box, x);
+  const hit = [...box.querySelectorAll('.hit')].find(h => { const r = h.getBoundingClientRect(); return x >= r.left && x < r.right });
+  if (!hit) return barTipHide();
+  if (barTip && barTip.hit === hit) return;
+  barTipHide();
+  const tile = box.closest('.card'), bar = hit.previousElementSibling, tip = document.createElement('div');
+  tip.className = 'bar-tip'; tip.innerHTML = '<span>' + esc(hit.dataset.l) + '</span><b>' + esc(hit.dataset.v) + '</b>' + (box.dataset.u ? ' ' + esc(box.dataset.u) : '');
+  box.appendChild(tip); box.classList.add('pick'); bar.classList.add('on');
+  const t = tile.getBoundingClientRect(), c = box.getBoundingClientRect(), b = bar.getBoundingClientRect(), head = tile.querySelector('h2,h3'), w = tip.offsetWidth, hgt = tip.offsetHeight;
+  const under = head ? head.getBoundingClientRect().bottom : t.top;
+  tip.style.left = Math.max(t.left + w / 2 + 8, Math.min(t.right - w / 2 - 8, b.left + b.width / 2)) - c.left + 'px';
+  tip.style.top = Math.max(under - c.top + 3 + hgt, b.top - c.top - 7) + 'px';      // its lower edge: 7 px over the bar, and never higher than close under the title
+  barTip = {box, hit, bar, tip};
+}
+
+/* ---------- Charts ---------- */
+function labels(s) {
+  const t0 = parseT(s.series.t0), step = s.series.step_min * 60000, n = (s.series.battery_v || []).length, out = [];
+  for (let i = 0; i < n; i++) {
+    const d = new Date(+t0 + i * step);
+    const p = {}; fParts.formatToParts(d).forEach(x => p[x.type] = x.value);
+    out.push({wd: p.weekday, d: +p.day, h: +p.hour, m: +p.minute, full: p.weekday + ' ' + p.day + ' ' + MONTHS[+p.month - 1] + ' ' + p.hour + ':' + p.minute});
+  }
+  return out;
+}
+function chips(el, cur, cb) {
+  el.innerHTML = S.data.sites.map((s, i) => '<button class="chip' + (i === cur ? ' on' : '') + '" data-i="' + i + '"><span class="dot ' + siteView(s).lvl + '"></span>' + esc(s.name) + '</button>').join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (b) cb(+b.dataset.i) };
+}
+function renderCharts() {
+  chips($('c-site'), S.site, i => { S.site = i; renderCharts() });
+  document.querySelectorAll('#c-range .chip').forEach(b => b.classList.toggle('on', +b.dataset.r === S.range));
+  if (S.range === 8760) return renderYear(S.data.sites[S.site]);
+  const s = S.data.sites[S.site], se = s.series, lab = S.lab[S.site];
+  const N = (se.battery_v || []).length, per = 60 / se.step_min, n = Math.min(N, S.range * per), i0 = N - n;
+  const cut = a => (a || []).slice(i0);
+  const teal = 'var(--ocean)', peach = 'var(--peach)', apx = s.load_steady || s.load_est ? '≈' : '';   // ≈ where the load in it is not metered
+  const cards = [
+    {id: 'v', title: 'Battery voltage', series: [{v: cut(se.battery_v), color: teal}], least: .1, f: v => fix(v, 2), u: ' V', lines: limits(s)},
+    {id: 'a', title: 'Battery current', series: [{v: cut(se.battery_a), color: teal}], zero: true, least: .2, f: v => (v > 0.004 ? '+' : '') + fix(v, 2), u: ' A', apx},
+    {id: 'p', title: 'Solar and load', zero: true, least: 2, f: v => fix(v, v < 10 ? 1 : 0), u: ' W',
+      series: [{name: 'solar', v: cut(se.pv_w), color: teal}].concat(s.load_on_battery && !s.load_est ? [] : [{name: s.load_est ? 'load (est.)' : s.load_steady ? 'load (by day)' : 'load', v: cut(se.load_w), color: peach}])},
+  ];
+  if (se.ah_left && s.capacity_ah) cards.push({id: 'c', title: 'Estimated charge', series: [{v: cut(se.ah_left).map(x => x == null ? null : 100 * x / s.capacity_ah), color: teal}], fixed: [0, 100], f: v => fix(v, 0), u: ' %',
+    more: v => v == null ? '' : ' · ' + Math.round(v * s.capacity_ah / 100) + ' Ah', lines: s.chemistry === 'lfp' ? [{y: 30, word: 'Check 30 %', up: true}, {y: 15, word: 'Act now 15 %'}] : []});
+  cards.push({id: 't', title: 'Battery temperature', series: [{v: cut(se.battery_temp), color: teal}], least: 2, tick: '°', f: v => fix(v, 1), u: ' °C', lines: frost(s)});
+  $('charts').innerHTML = cards.map(chartTile).join('');
+  charts.length = 0;
+  cards.forEach(c => { const o = {...c, box: $('chart-' + c.id).querySelector('.ch'), n, i0, lab, hours: S.range}; charts.push(o) });
+  drawAll();
+}
+// The limits the alerts go by, drawn where they fall inside the scale.
+const limits = s => s.chemistry === 'gel' ? [{y: 12.0, word: 'Check 12.0 V', up: true}, {y: 11.8, word: 'Act now 11.8 V'}, {y: 15.0, word: 'Too high 15.0 V', up: true}] : [{y: 12.9, word: 'Check 12.9 V', up: true}, {y: 12.5, word: 'Act now 12.5 V'}];
+const frost = s => s.chemistry === 'lfp' ? [{y: 0, word: 'No charging below 0°'}] : [];
+// A chart's tile: the title, and at its right the names of the lines, or for one line its lowest and highest in the period.
+function chartTile(c) {
+  const two = c.series.length > 1, v = c.series[0].v.filter(x => x != null);
+  const right = two ? c.series.map(x => '<span><i style="background:' + x.color + '"></i>' + esc(x.name) + '</span>').join('') : v.length ? '<span>' + (c.apx || '') + esc(c.f(Math.min(...v)) + ' to ' + c.f(Math.max(...v)) + c.u) + '</span>' : '';
+  return '<div class="card" id="chart-' + c.id + '"><div class="ch-h"><h2>' + esc(c.title) + (two && !c.tick ? ' <small>·' + esc(c.u) + '</small>' : '') + '</h2><div class="leg">' + right + '</div></div><div class="ch" data-h="' + (innerWidth < 500 ? 156 : 186) + '"></div></div>';
+}
+function drawAll() {
+  charts.forEach(o => o.bars ? drawBars(o) : drawChart(o));
+}
+
+/* ---------- Charts: the year, one point a week ---------- */
+// s.year: the last 53 weeks (Monday to Sunday), built by tools/dashboard.py from the collector's days and, before
+// 10 Dec 2026, from the older readings fetched once from SolarGuardian. Solar, in, out and load are averages per day
+// of readings; temperature and voltage the week's lowest and highest.
+function renderYear(s) {
+  const y = s.year;
+  charts.length = 0;
+  if (!y || !y.n || !y.pv_wh.some(x => x != null)) { $('charts').innerHTML = '<div class="card"><p class="note">No year of readings for this site yet.</p></div>'; return }
+  const n = y.n, today = localDate(new Date()), dm = iso => (+iso.slice(8)) + ' ' + MONTHS[+iso.slice(5, 7) - 1];
+  const lab = [], xt = [];
+  for (let i = 0; i < n; i++) {
+    const a = addDays(y.w0, 7 * i), b = addDays(a, 6), d = y.days[i], open = today >= a && today <= b;
+    lab.push({full: (a.slice(0, 7) === b.slice(0, 7) ? +a.slice(8) : dm(a)) + '–' + dm(b) + ' ' + b.slice(0, 4) +
+      (open ? ' (so far)' : d != null && d < 6.5 ? ' · readings on ' + (d < 1 ? 'part of a day' : Math.round(d) + (Math.round(d) === 1 ? ' day' : ' days')) : '')});
+    for (let j = 0; j < 7; j++) {   // where a month starts
+      const day = addDays(a, j), mo = +day.slice(5, 7);
+      if (i === 0 && j === 0 && day.slice(8) !== '01') xt.push({i: 0, txt: MONTHS[mo - 1], odd: mo % 2 === 1});
+      if (day.slice(8) === '01' && day <= today) xt.push({i: Math.max(0, Math.min(n - 1, i + (j - 3) / 7)), txt: MONTHS[mo - 1], odd: mo % 2 === 1});
+    }
+  }
+  const c = s.cycles, since = c && c.installed && c.since.length === 10 ? c.since : null;   // the day the present battery went in
+  const at = since && since >= y.w0 && since <= addDays(y.w0, 7 * n - 1) ? (Date.parse(since + 'T12:00:00Z') - Date.parse(y.w0 + 'T12:00:00Z')) / 864e5 : null;
+  const marks = at == null ? [] : [{i: Math.max(0, Math.min(n - 1, (at - 3) / 7))}];
+  const until = estUntil(s), partEst = !!until && localDate(until) >= y.w0, est = s.load_on_battery || partEst || !!s.load_steady;   // partEst: metered now, estimated for the earlier part of the year
+  const f1 = v => fix(v, v < 10 ? 1 : 0), teal = 'var(--ocean)', peach = 'var(--peach)', apx = est ? '≈' : '';
+  const cards = [
+    {id: 'ys', title: 'Solar per day', series: [{v: y.pv_wh, color: teal}], zero: true, f: v => fix(v, 0), u: ' Wh'},
+    {id: 'yb', title: 'In and out per day', series: [{name: 'in', v: y.in_ah, color: teal}, {name: est ? 'out (est.)' : 'out', v: y.out_ah, color: peach}], zero: true, f: f1, u: ' Ah'},
+  ];
+  if (y.load_ah.some(x => x != null)) cards.push({id: 'yl', title: 'Load per day', series: [{v: y.load_ah, color: peach}], zero: true, f: f1, u: ' Ah', apx});   // ≈ says when it is an estimate
+  const lowHigh = (lo, hi) => [{name: 'lowest', v: lo, color: teal}, {name: 'highest', v: hi, color: peach}];
+  cards.push({id: 'yt', title: 'Battery temperature', series: lowHigh(y.t_min, y.t_max), pair: true, least: 2, tick: '°', f: v => fix(v, 1), u: ' °C', lines: frost(s)});
+  // The voltage joins once the app has 8 weeks of it. The limits belong to the battery that is in now: where another
+  // battery was in for part of the year (upright line), they are left out rather than drawn across readings they do not apply to.
+  if (y.v_min.filter(x => x != null).length >= 8) cards.unshift({id: 'yv', title: 'Battery voltage', series: lowHigh(y.v_min, y.v_max), pair: true, least: .1, f: v => fix(v, 2), u: ' V', lines: marks.length ? [] : limits(s)});
+  $('charts').innerHTML = cards.map(chartTile).join('');
+  cards.forEach(k => charts.push({...k, box: $('chart-' + k.id).querySelector('.ch'), n, i0: 0, lab, hours: 8760, months: xt, marks}));
+  drawAll();
+}
+
+/* ---------- Days ---------- */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const addDays = (iso, n) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+function isoWeek(iso) {
+  const d = new Date(iso + 'T12:00:00Z'), day = (d.getUTCDay() + 6) % 7;
+  d.setUTCDate(d.getUTCDate() - day + 3);
+  const jan4 = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+  return 1 + Math.round(((d - jan4) / 864e5 - 3 + (jan4.getUTCDay() + 6) % 7) / 7);
+}
+function periods(days, per, today) {
+  if (per === 'day') return days.map(d => ({...d, n: 1, first: d.d, last: d.d, open: d.d === today, partial: d.d === today,
+    label: dayName(d.d), short: String(+d.d.slice(8))}));
+  const groups = new Map();
+  days.forEach(d => {
+    const key = per === 'week' ? addDays(d.d, -((new Date(d.d + 'T12:00:00Z').getUTCDay() + 6) % 7)) : d.d.slice(0, 7);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(d);
+  });
+  return [...groups.entries()].map(([key, ds]) => {
+    const sum = k => ds.reduce((a, d) => a + (d[k] || 0), 0);
+    const pick = (k, f) => { const v = ds.map(d => d[k]).filter(x => x != null); return v.length ? f(...v) : null };
+    const first = ds[0].d, last = ds[ds.length - 1].d;
+    let label, short, span;
+    if (per === 'week') {
+      const end = addDays(key, 6), m1 = MONTHS[+key.slice(5, 7) - 1], m2 = MONTHS[+end.slice(5, 7) - 1];
+      label = 'Week ' + isoWeek(key) + ' · ' + (+key.slice(8)) + (m1 !== m2 ? ' ' + m1 : '') + '–' + (+end.slice(8)) + ' ' + m2;
+      short = 'W' + isoWeek(key); span = 7;
+    } else {
+      label = MONTHS[+key.slice(5, 7) - 1] + ' ' + key.slice(0, 4); short = MONTHS[+key.slice(5, 7) - 1];
+      span = new Date(Date.UTC(+key.slice(0, 4), +key.slice(5, 7), 0)).getUTCDate();
+    }
+    const open = ds.some(d => d.d === today);
+    return {key, n: ds.length, first, last, open, partial: open || ds.length < span, label, short,
+      in_ah: sum('in_ah'), out_ah: sum('out_ah'), net_ah: sum('net_ah'), pv_wh: sum('pv_wh'), load_wh: sum('load_wh'),
+      v_min: pick('v_min', Math.min), v_max: pick('v_max', Math.max), t_min: pick('t_min', Math.min), charge_ah: ds[ds.length - 1].charge_ah};
+  });
+}
+function renderDays() {
+  chips($('d-site'), S.dsite, i => { S.dsite = i; renderDays() });
+  document.querySelectorAll('#d-per .chip').forEach(b => b.classList.toggle('on', b.dataset.p === S.dper));
+  const s = S.data.sites[S.dsite], today = localDate(new Date()), per = S.dper;
+  let all = periods(s.days || [], per, today);
+  const rows = per === 'day' ? all.slice(-30) : per === 'week' ? all.slice(-26) : all;
+  const word = {day: 'day', week: 'week', month: 'month'}[per];
+  const lab = rows.map(r => ({short: r.short, full: r.label + (r.open ? ' (so far)' : r.partial && per !== 'day' ? ' (' + r.n + ' days)' : '')}));
+  const o = {box: $('d-bars'), v: rows.map(r => r.net_ah), lab, title: 'Net charge per ' + word, bars: true, faint: i => rows[i].partial,
+    color: x => x >= 0 ? 'var(--ocean)' : 'var(--peach)',
+    fmtTip: x => sgn(x, 1), unit: 'Ah'};
+  $('d-bars-h').textContent = 'Net charge per ' + word;
+  $('d-bars-r').textContent = rows.length ? sgn(Math.min(...rows.map(r => r.net_ah)), 1) + ' to ' + sgn(Math.max(...rows.map(r => r.net_ah)), 1) + ' Ah' : '';
+  charts.length = 0; charts.push(o); drawAll();
+  const hasCharge = rows.some(d => d.charge_ah != null);
+  const first = per === 'day' ? 'Day' : per === 'week' ? 'Week' : 'Month';
+  const cols = [[first, r => r.label + (!r.open && r.partial && per !== 'day' ? ' (' + r.n + ' d)' : ''), 'name']];
+  const apx = r => estDay(s, r.first) ? '≈' : '';   // a period whose Out is (partly) an estimate
+  cols.push(['In Ah', r => num(r.in_ah, 1)], ['Out Ah', r => s.load_on_battery && !s.load_est ? '–' : apx(r) + num(r.out_ah, 1)],
+    ['Net Ah', r => sgn(r.net_ah, 1), r => r.net_ah >= 0 ? 'pos' : 'neg']);
+  if (hasCharge) cols.push(['Charge', r => r.charge_ah == null ? '–' : Math.round(100 * r.charge_ah / s.capacity_ah) + ' %']);
+  cols.push(['Sun Wh', r => Math.round(r.pv_wh)]);
+  if (per !== 'day') cols.push(['Sun Wh/day', r => Math.round(r.pv_wh / r.n)]);
+  cols.push(['Load Wh', r => s.load_on_battery && !s.load_est ? '–' : apx(r) + Math.round(r.load_wh)], ['V min', r => num(r.v_min, 2)], ['V max', r => num(r.v_max, 2)], ['Temp min', r => num(r.t_min, 1) + '°']);
+  $('d-table').innerHTML = '<thead><tr>' + cols.map((c, k) => '<th' + (k === 0 ? ' class="name"' : '') + '>' + esc(c[0]) + '</th>').join('') + '</tr></thead><tbody>' +
+    rows.slice().reverse().map(r => '<tr' + (r.open ? ' class="run"' : '') + '>' + cols.map((c, k) => { const cls = k === 0 ? 'name' : typeof c[2] === 'function' ? c[2](r) : ''; return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(c[1](r)) + '</td>' }).join('') + '</tr>').join('') + '</tbody>';
+}
+
+/* ---------- tabs ---------- */
+// The sections (Now, Charts, Days) and one more page, Settings, which holds what stood at the end of every page until
+// 2.22.0: when the data is from, the version history, the manual and Lock this device. One button in the top bar goes
+// from one to the other, as in Home Sentinel: a gear on a section, an arrow back on Settings. The bar of sections is
+// not shown on Settings.
+// two cogs (2.27.1): a single gear drawn in thin lines read as a sun, which is the sign of Now
+const GEAR = '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width=".4" stroke-linejoin="round" aria-hidden="true"><path d="M13.03 11.78L15.02 11.20L15.89 13.63L13.98 14.44L13.91 15.90L15.73 16.90L14.63 19.23L12.70 18.45L11.62 19.43L12.20 21.42L9.77 22.29L8.96 20.38L7.50 20.31L6.50 22.13L4.17 21.03L4.95 19.10L3.97 18.02L1.98 18.60L1.11 16.17L3.02 15.36L3.09 13.90L1.27 12.90L2.37 10.57L4.30 11.35L5.38 10.37L4.80 8.38L7.23 7.51L8.04 9.42L9.50 9.49L10.50 7.67L12.83 8.77L12.05 10.70zM10.80 14.90a2.3 2.3 0 1 0 -4.60 0a2.3 2.3 0 1 0 4.60 0z"/><path d="M16.40 9.30L15.17 10.30L13.74 8.72L14.86 7.59L14.60 6.42L13.12 5.85L13.78 3.82L15.31 4.22L16.20 3.42L15.95 1.85L18.04 1.40L18.45 2.93L19.60 3.30L20.83 2.30L22.26 3.88L21.14 5.01L21.40 6.18L22.88 6.75L22.22 8.78L20.69 8.38L19.80 9.18L20.05 10.75L17.96 11.20L17.55 9.67zM19.35 6.30a1.35 1.35 0 1 0 -2.70 0a1.35 1.35 0 1 0 2.70 0z"/></svg>';
+const BACK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>';
+function setTab(t, push) {
+  if (!['now', 'charts', 'days', 'settings'].includes(t)) t = 'now';
+  const set = t === 'settings';
+  if (!set) S.from = t;                       // where the arrow on Settings leads back to
+  S.tab = t;
+  document.querySelectorAll('[data-sec]').forEach(s => s.hidden = s.dataset.sec !== t);
+  document.querySelectorAll('.idx a[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === t));
+  document.querySelector('footer').hidden = $('setpage').hidden = !set;
+  if (set) renderNotify();
+  document.querySelector('main').hidden = set;   // or its padding would stand as an empty band over the lines
+  document.querySelector('.idx').hidden = set;
+  const g = $('gear'), say = set ? 'Back' : 'Settings';
+  g.innerHTML = set ? BACK : GEAR; g.title = say; g.setAttribute('aria-label', say);
+  if (push && location.hash !== '#' + t) history.replaceState(null, '', '#' + t);
+  if (S.data) renderTab();
+}
+function renderTab() {
+  if (S.tab === 'now') renderNow(); else if (S.tab === 'charts') renderCharts(); else if (S.tab === 'days') renderDays();
+}
+let autoChecked = false;
+function renderAll() {
+  if (!autoChecked) { autoChecked = true; setTimeout(maybeAutoFetch, 500) }
+  setTz(S.data.tz);
+  S.lab = S.data.sites.map(labels);
+  renderHeader();
+  renderTab();
+  swipeIn(true);
+  if (S.tab === 'settings') renderNotify();
+  notifyStart();
+}
+
+/* ---------- loading and unlocking ---------- */
+function busy(on) {
+  S.busy = on;
+  const b = $('refresh');
+  b.innerHTML = on ? '<span class="spin"></span>' : '↻';
+  b.disabled = on;
+}
+async function load(quiet) {
+  if (S.busy) return;
+  busy(true);
+  try {
+    const enc = await fetchEnc();
+    if (!S.key) S.key = await savedKey();
+    if (!S.key) { S.enc = enc; showLock(); return }
+    if (S.data && enc.iv === (S.enc && S.enc.iv)) { renderHeader(); if (S.tab === 'now') renderNow(); return }
+    try { S.data = await decrypt(S.key, enc); S.enc = enc }
+    catch (e) { S.key = null; store.del('solar.key'); S.enc = enc; showLock('The saved key no longer opens the data (was the passphrase changed?). Enter it again.'); return }
+    renderAll();
+  } catch (e) {
+    if (!quiet || !S.data) { tell([{text: e.message || 'Could not load the data.'}]); }
+  } finally {
+    busy(false);
+    $('loading').hidden = true;
+  }
+}
+/* ---------- Get latest: start the collector on GitHub and wait for the new data ---------- */
+const GH_ACTIONS = 'https://api.github.com/repos/4cgzzrsjs9-lang/solar/actions';
+const FRESH_MIN = 30, AUTO_GAP_MIN = 10, WAIT_MIN = 6;
+let fetching = false, tt;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), ms || 4500) }
+function ghActions(path, opt) {
+  const h = {'Authorization': 'Bearer ' + store.get('solar.ghtoken'), 'Accept': 'application/vnd.github+json'};
+  if (opt && opt.body) h['Content-Type'] = 'application/json';
+  return fetch(GH_ACTIONS + path, Object.assign({cache: 'no-store', headers: h}, opt || {}));
+}
+const dataAgeMin = () => S.data ? (Date.now() - parseT(S.data.generated_utc)) / 60000 : Infinity;
+// text: the whole sentence, on the Settings page; the top bar has room for a short one only (2.25.2): "Fetching… 0:45"
+function fetchStatus(text, time) {
+  const b = $('refresh');
+  if (text) { b.innerHTML = '<span class="spin"></span>'; b.disabled = true; $('age').textContent = text + (time ? ' ' + time : ''); $('when').textContent = 'Fetching…' + (time ? ' ' + time : '') }
+  else { b.innerHTML = '↻'; b.disabled = false; if (S.data) renderHeader() }
+}
+async function getLatest(auto) {
+  if (fetching || !S.key) return;
+  if (S.offline || navigator.onLine === false) {
+    await load(true);   // back on the network? then this brings the published readings
+    if (S.offline || navigator.onLine === false) { if (!auto) toast('No connection: showing the readings saved on this device.', 6000); return }
+  }
+  if (!store.get('solar.ghtoken')) {
+    await load(false);
+    if (!auto) toast('Showing the latest published data. To fetch new readings, add your GitHub token in Settings › Sync and backup.', 7000);
+    return;
+  }
+  fetching = true;
+  const t0 = Date.now(), oldIv = S.enc && S.enc.iv;
+  try {
+    fetchStatus('Asking the controllers…');
+    const r = await ghActions('/runs?per_page=5');
+    if (r.status === 401) throw new Error('GitHub refused the token: it may have expired. Make a new one and paste it in Settings › Sync and backup.');
+    if (r.status === 403 || r.status === 404) throw new Error('The token cannot see the collector: on GitHub, edit the token and add Actions › Read and write.');
+    if (!r.ok) throw new Error('GitHub answered ' + r.status + '.');
+    const runs = (await r.json()).workflow_runs || [];
+    const doneBefore = new Set(runs.filter(x => x.name === 'collect' && x.status === 'completed').map(x => x.id));
+    if (!runs.some(x => x.name === 'collect' && x.status !== 'completed')) {
+      const d = await ghActions('/workflows/collect.yml/dispatches', {method: 'POST', body: JSON.stringify({ref: 'main'})});
+      if (d.status === 403 || d.status === 404) throw new Error('The token cannot start the collector: on GitHub, edit the token and add Actions › Read and write.');
+      if (!d.ok) throw new Error('GitHub answered ' + d.status + ' when starting the collector.');
+    }
+    store.set('solar.lastFetch', String(Date.now()));
+    let round = 0;
+    while (Date.now() - t0 < WAIT_MIN * 60000) {
+      for (let k = 0; k < 15; k++) { await sleep(1000); const s = Math.round((Date.now() - t0) / 1000); fetchStatus('Fetching new readings…', Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')) }
+      const enc = await fetchEnc().catch(() => null);
+      if (enc && enc.iv !== oldIv) {
+        S.data = await decrypt(S.key, enc); S.enc = enc; renderAll();
+        toast('Updated: readings up to ' + fTime.format(new Date(Math.max(...S.data.sites.map(x => x.latest && x.latest.time_utc ? +parseT(x.latest.time_utc) : 0)))) + ' Italian time.');
+        return;
+      }
+      if (++round % 2 === 0) {   // every 30 s: did this run end without publishing?
+        const rr = await ghActions('/runs?per_page=5').catch(() => null);
+        const c = rr && rr.ok ? ((await rr.json()).workflow_runs || []).find(x => x.name === 'collect') : null;
+        if (c && c.status === 'completed' && !doneBefore.has(c.id)) {
+          const MISS = 'The collector ran but could not read the controllers (SolarGuardian did not answer or refused). It tries again within 15 minutes, or tap \u21bb in a few minutes.';
+          if (c.conclusion !== 'success') throw new Error(MISS);
+          // A single miss ends as "success" with nothing published: its "Commit" step was skipped (see tools/miss.py).
+          const jr = await ghActions('/runs/' + c.id + '/jobs').catch(() => null);
+          const steps = jr && jr.ok ? (((await jr.json()).jobs || [])[0] || {}).steps || [] : [];
+          if (steps.some(x => x.name === 'Commit' && x.conclusion === 'skipped')) throw new Error(MISS);
+        }
+      }
+    }
+    toast('No new data yet: the collector may be waiting in GitHub\'s queue. The page will show it when it arrives.', 7000);
+  } catch (e) {
+    toast(e.message || 'Could not start the collector.', 8000);
+  } finally {
+    fetching = false; fetchStatus(null);
+  }
+}
+/* ---------- notifications (3.0.0; the page's part is taken from Home Sentinel 6.5.0) ---------- */
+// The collector looks at every site every 15 minutes anyway, and tells the devices that want it (tools/notify.py). Here a
+// device is switched on, with the kinds it wants. It is written down as a file of its own in the private repository, sealed
+// with the key of the readings, by means of the GitHub token this device has for ↻. What is told and when: tools/watch.py.
+const N_KINDS = [['low', 'A battery low or nearly empty'], ['cold', 'A lithium battery too cold to charge (from 0 °C until it is back at 2 °C)'], ['silent', 'No readings from a site for 12 hours'], ['other', 'A gel battery over 15 V, or a load that is not as usual']];
+const canNotify = () => 'Notification' in window && 'PushManager' in window && 'serviceWorker' in navigator;
+const nMine = () => { try { return JSON.parse(store.get('solar.notify') || 'null') } catch (e) { return null } };      // {id, kinds, at} once this device is on
+let nBusy = '', nSaid = '', nStopped = false, nAsked = false;
+const pushNow = async () => { try { return canNotify() ? await (await navigator.serviceWorker.ready).pushManager.getSubscription() : null } catch (e) { return null } };
+const pushHello = w => new Promise(ok => { const c = new MessageChannel(), t = setTimeout(() => ok(false), 1500); c.port1.onmessage = () => { clearTimeout(t); ok(true) }; w.postMessage('push?', [c.port2]) });
+const deviceId = async endpoint => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(endpoint)))].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
+async function sealed(obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12)), z = await new Response(new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer();
+  return {v: 1, iv: ub64(iv), z: 'deflate', ct: ub64(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, S.key, z))};
+}
+// The device's file: written (obj) or removed (null). Another commit at the same moment: once more, with the new state.
+async function deviceFile(id, obj) {
+  if (!store.get('solar.ghtoken')) throw new Error('Add your GitHub token first, in Settings › Sync and backup.');
+  const url = 'https://api.github.com/repos/4cgzzrsjs9-lang/solar/contents/data/push/devices/' + id + '.json', h = {'Authorization': 'Bearer ' + store.get('solar.ghtoken'), 'Accept': 'application/vnd.github+json'};
+  const check = r => { if (r.status === 401) throw new Error('GitHub refused the token: it may have expired. Make a new one and paste it in Settings › Sync and backup.'); if (r.status === 403) throw new Error('The token cannot write files in solar: on GitHub, edit the token and set Contents to Read and write.'); return r };
+  for (let k = 0; k < 4; k++) {
+    const g = check(await fetch(url + '?ref=main', {cache: 'no-store', headers: h}));
+    if (!g.ok && g.status !== 404) throw new Error('GitHub answered ' + g.status + '.');
+    const sha = g.ok ? (await g.json()).sha : null;
+    if (!obj && !sha) return;
+    const body = {message: 'Notifications: a device ' + (obj ? 'set' : 'off'), branch: 'main'};
+    if (sha) body.sha = sha;
+    if (obj) body.content = btoa(JSON.stringify(await sealed(obj)));
+    const r = check(await fetch(url, {method: obj ? 'PUT' : 'DELETE', cache: 'no-store', headers: {...h, 'Content-Type': 'application/json'}, body: JSON.stringify(body)}));
+    if (r.ok) return;
+    if (r.status !== 409 && r.status !== 422) throw new Error('GitHub answered ' + r.status + ' when saving.');
+    await sleep(400 * (k + 1));
+  }
+  throw new Error('GitHub kept changing while saving. Try again.');
+}
+// The device's leave: asked for as the first thing after the tap, or the iPhone does not ask. false: said why.
+async function leaveGiven() {
+  if (!canNotify()) { toast('Notifications work only when the app is opened from the Home Screen.', 7000); return false }
+  if (!store.get('solar.ghtoken')) { toast('Add your GitHub token first, in Settings › Sync and backup.', 7000); return false }
+  if (S.offline || navigator.onLine === false) { toast('No connection: this cannot be changed now.', 6000); return false }
+  const leave = await Notification.requestPermission();
+  if (leave !== 'granted') toast(leave === 'denied' ? 'Notifications are switched off for this app. They can be switched on in the device’s own settings, under Notifications.' : 'Not allowed, so nothing was switched on.', 9000);
+  return leave === 'granted';
+}
+async function subscribe() {
+  const reg = await navigator.serviceWorker.ready;
+  if (!await pushHello(reg.active)) { reg.update().catch(() => {}); throw new Error('The app is still updating itself on this device. Try again in a minute.') }
+  const key = S.data.notify.key, how = {userVisibleOnly: true, applicationServerKey: b64(key.replace(/-/g, '+').replace(/_/g, '/'))};
+  try { return await reg.pushManager.subscribe(how) }          // the one it has already, if there is one
+  catch (e) { if (e.name !== 'InvalidStateError') throw e; const old = await reg.pushManager.getSubscription(); if (old) await old.unsubscribe(); return await reg.pushManager.subscribe(how) }      // one made with another key
+}
+async function register(sub, kinds) {
+  const j = sub.toJSON(), id = await deviceId(j.endpoint), was = nMine(), at = Date.now();
+  await deviceFile(id, {endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, kinds, at});
+  store.set('solar.notify', JSON.stringify({id, kinds, at})); nStopped = false;
+  if (was && was.id !== id) await deviceFile(was.id, null).catch(() => {});      // the address the device had before
+}
+async function nDo(id, fn) {         // one thing at a time, with its wheel; a fault is said, and the ticks show how it is
+  if (nBusy) return;
+  nBusy = id; renderNotify();
+  try { await fn() }
+  catch (e) { toast(e.name === 'Error' ? e.message : e instanceof TypeError ? 'No connection to GitHub. Try again in a moment.' : 'This device did not take part (' + e.name + ').', 9000) }
+  finally { nBusy = ''; renderNotify(); if (S.data) renderHeader() }
+}
+const nAll = () => Object.fromEntries(N_KINDS.map(k => [k[0], true]));
+async function notifyOn() { if (await leaveGiven()) await nDo('n-on', async () => { await register(await subscribe(), nAll()); toast('Notifications are on for this device.') }); else renderNotify() }
+// Off works without a connection to GitHub too: once the device has let go, its push service says so to the collector, which then removes the file.
+const notifyOff = () => nDo('n-on', async () => { const m = nMine(), sub = await pushNow(); if (sub) await sub.unsubscribe().catch(() => {}); if (m) await deviceFile(m.id, null).catch(() => {}); store.del('solar.notify'); nStopped = false; nSaid = ''; toast('Notifications are off for this device.') });
+const notifyKind = (id, on) => nDo('n-' + id, async () => { const sub = await pushNow(); if (!sub) { nStopped = true; throw new Error('Notifications have stopped on this device. Switch them off and on again.') } await register(sub, {...nMine().kinds, [id]: on}) });
+function renderNotify() {
+  const box = $('n-body'), m = nMine();
+  $('ncard').hidden = !(S.data && S.data.notify && S.data.notify.key);
+  if ($('ncard').hidden) return;
+  const tick = (id, on, words) => '<label class="tick"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + (nBusy ? ' disabled' : '') + '> <span>' + esc(words) + '</span>' + (nBusy === id ? '<span class="spin"></span>' : '') + '</label>';
+  const f = document.activeElement && box.contains(document.activeElement) ? document.activeElement.id : '';
+  box.innerHTML = tick('n-on', !!m, 'On this device') + (!m ? '' : '<div class="kinds">' + N_KINDS.map(k => tick('n-' + k[0], m.kinds[k[0]] !== false, k[1])).join('') + '</div><button class="btn" id="ntest"' + (nBusy ? ' disabled' : '') + '>' + (nBusy === 'ntest' ? '<span class="spin"></span>&nbsp;' : '') + 'Send a test</button>' + (nSaid ? '<p class="note">' + esc(nSaid) + '</p>' : ''));
+  if (f && $(f)) $(f).focus();
+}
+$('n-body').addEventListener('change', e => { const id = e.target.id, on = e.target.checked; if (nBusy || !id) return; if (id === 'n-on') { if (on) notifyOn(); else notifyOff() } else notifyKind(id.slice(2), on) });
+$('n-body').addEventListener('click', e => { if (e.target.closest('#ntest')) nTest() });
+// Once at each start, on a device that wants them: a push service can let go of a device without a word, or give it a new
+// address. The new one is written down; that it has stopped is said in the line under the top bar, while it is so.
+async function notifyStart() {
+  const m = nMine();
+  if (nAsked || !m || !S.data || S.offline) return;
+  nAsked = true;
+  if (!canNotify()) return;
+  const sub = await pushNow(), N = S.data.notify, gone = N && !N.devices.includes(m.id) && parseT(S.data.generated_utc) - m.at > 10 * 60000;      // readings made well after it was switched on, and it is not in the list
+  if (sub && !gone && store.get('solar.ghtoken') && await deviceId(sub.endpoint) !== m.id) await register(sub, m.kinds).catch(() => {});
+  nStopped = !sub || gone;
+  if (nStopped && S.data) renderHeader();
+}
+// One message to this device, by a small job of its own. What became of it is asked afterwards.
+const TEST_RUNS = '/workflows/notify-test.yml';
+async function nTest() {
+  if (nBusy || !await leaveGiven()) return;
+  await nDo('ntest', async () => {
+    nSaid = '';
+    const t0 = Date.now(), r = await ghActions(TEST_RUNS + '/dispatches', {method: 'POST', body: JSON.stringify({ref: 'main', inputs: {device: nMine().id}})});
+    if (r.status === 401) throw new Error('GitHub refused the token: it may have expired.');
+    if (r.status === 403 || r.status === 404) throw new Error('The token cannot start the test: on GitHub, edit the token and add Actions › Read and write.');
+    if (!r.ok) throw new Error('GitHub answered ' + r.status + '.');
+    toast('Lock the device now. The message comes in about half a minute.', 9000);
+    while (Date.now() - t0 < 4 * 60000) {
+      await sleep(6000);
+      if (document.hidden) continue;
+      const q = await ghActions(TEST_RUNS + '/runs?per_page=1').catch(() => null), run = q && q.ok ? ((await q.json()).workflow_runs || [])[0] : null;
+      if (!run || +parseT(run.created_at) < t0 - 60000 || run.status !== 'completed') continue;
+      const j = await ghActions('/runs/' + run.id + '/jobs').catch(() => null), steps = j && j.ok ? (((await j.json()).jobs || [])[0] || {}).steps || [] : [];
+      const ok = steps.some(x => x.name === 'Taken' && x.conclusion === 'success'), at = fTime.format(parseT(run.updated_at));
+      nSaid = ok ? 'The device’s push service took the test at ' + at + '. If it did not show, the device did not show it.' : 'The test did not go out at ' + at + ': the device’s push service did not take it. Switch notifications off and on again, then try once more.';
+      return;
+    }
+    nSaid = 'GitHub has not run the test yet. It may still come.';
+  });
+}
+// A tap on a message opens its page: the app that is open is told by sw.js.
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && typeof e.data.go === 'string') { setTab(e.data.go, true); scrollTo(0, 0); if (S.key && e.data.go === 'now') load(true) } });
+// A locked device gets no more messages.
+function notifyForget() { const m = nMine(); if (m && store.get('solar.ghtoken') && S.key) deviceFile(m.id, null).catch(() => {}); pushNow().then(s => s && s.unsubscribe()).catch(() => {}); store.del('solar.notify'); nStopped = false; nSaid = ''; $('ncard').hidden = true }
+function maybeAutoFetch() {
+  if (S.offline) return;
+  const last = +store.get('solar.lastFetch') || 0;
+  if (dataAgeMin() <= FRESH_MIN) return;
+  if (!store.get('solar.ghtoken')) {
+    let hinted = false;
+    try { hinted = !!sessionStorage.getItem('solar.tokenHint'); sessionStorage.setItem('solar.tokenHint', '1') } catch (e) {}
+    if (!hinted && !collectorStale()) {   // when they are over 3 h old the line under the top bar already says so
+      toast('Readings are ' + ago(dataAgeMin() * 60000).replace(' ago', '') + ' old. This device has no GitHub token yet, so it can\'t fetch new ones. Add it once in Settings › Sync and backup.', 8000);
+    }
+    return;
+  }
+  if (Date.now() - last > AUTO_GAP_MIN * 60000) getLatest(true);
+}
+function showLock(msg) {
+  swipeIn(false);
+  $('loading').hidden = true;
+  $('lock').hidden = false;
+  $('lockerr').textContent = msg || '';
+  setTimeout(() => $('pass').focus(), 50);
+}
+$('lockform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('unlock'), pass = $('pass').value;
+  if (!pass) return;
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Unlocking…'; $('lockerr').textContent = '';
+  try {
+    const enc = S.enc || await fetchEnc();
+    const remember = $('remember').checked;
+    const key = await derive(pass, enc, remember);
+    let data;
+    try { data = await decrypt(key, enc) } catch (x) { throw new Error('That passphrase does not open the data.') }
+    S.key = key; S.enc = enc; S.data = data;
+    if (remember) store.set('solar.key', ub64(await crypto.subtle.exportKey('raw', key)));
+    $('pass').value = '';
+    $('lock').hidden = true;
+    renderAll();
+  } catch (x) {
+    $('lockerr').textContent = x.message || 'Could not unlock.';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Unlock';
+  }
+});
+
+/* ---------- events ---------- */
+document.querySelectorAll('.idx a[data-tab]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); setTab(a.dataset.tab, true); scrollTo(0, 0) }));
+addEventListener('hashchange', () => setTab(location.hash.slice(1)));
+$('refresh').addEventListener('click', () => getLatest(false));
+$('gear').addEventListener('click', () => { setTab(S.tab === 'settings' ? (S.from || 'now') : 'settings', true); scrollTo(0, 0) });
+// A bar's value under the finger or the pointer (2.24.0). A finger: from where it comes down on a bar chart, across the
+// bars while it slides, and for a moment after it lifts (the finger was in the way). A pointer: while it is over the
+// chart. Up and down is left to the page (touch-action: pan-y): when the page takes the finger for a scroll, the box goes.
+{ const host = document.querySelector('main'), chart = e => e.target && e.target.closest ? e.target.closest('.ch') : null;
+  host.addEventListener('pointerdown', e => { const c = chart(e); barTouch = c && e.pointerType !== 'mouse' ? c : null; if (c) barTipAt(c, e.clientX); else barTipHide() });
+  host.addEventListener('pointermove', e => { const c = e.pointerType === 'mouse' ? chart(e) : barTouch; if (c) barTipAt(c, e.clientX); else if (e.pointerType === 'mouse') barTipHide() });
+  host.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') return; barTouch = null; clearTimeout(barTipTimer); barTipTimer = setTimeout(barTipHide, 2500) });
+  host.addEventListener('pointercancel', () => { barTouch = null; barTipHide() });
+  host.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') barTipHide() });
+}
+/* ---------- pull down to refresh (2.20.0) ---------- */
+// The iPhone's gesture: at the top of the page, pull down and let go; it does what ↻ does. Only where the page is a
+// Home Screen app (class app on html, set by the small script in <head>): in a browser the same gesture is the
+// browser's own and loads the page again. The listeners only watch (passive), so the page's own stretch is left as
+// it is, and nothing depends on it either: what counts is how far the finger went. The sign is the top bar itself:
+// its words, and ↻ turning with the pull. Taken from Thermostat Sentinel 3.3.0, where it was tried on the iPhone.
+// To take it back: remove this block (and wirePull in dashboard/src/tests-sync.js); nothing else depends on it.
+const PULL = 90;                    // px the finger must have gone down when it lets go
+let pull = null, pullSaid = false;  // pull: {x, y, d, armed} while one finger that came down at the top of the page is on the screen
+const canPull = () => document.documentElement.classList.contains('app') && !!S.key && !!S.data && !fetching && !S.busy && (window.scrollY || 0) <= 0 && !document.querySelector('.shade:not([hidden])');
+function pullShow() {
+  $('refresh').style.transform = pull ? 'rotate(' + Math.round(Math.min(1, pull.d / PULL) * 270) + 'deg)' : '';
+  if (pull && pull.d > 12) { $('when').textContent = pull.armed ? 'Release to refresh' : 'Pull to refresh'; pullSaid = true }
+  else if (pullSaid) { pullSaid = false; if (!fetching && S.data) renderHeader() }   // the bar says the time again
+}
+addEventListener('touchstart', e => {
+  if (pull) { pull = null; pullShow() }   // a second finger came down: no longer a pull
+  if (e.touches.length !== 1 || !canPull() || (e.target.closest && e.target.closest('input,select,textarea'))) return;
+  pull = {x: e.touches[0].clientX, y: e.touches[0].clientY, d: 0, armed: false};
+}, {passive: true});
+addEventListener('touchmove', e => {
+  if (!pull) return;
+  const t = e.touches[0], dy = t.clientY - pull.y, dx = Math.abs(t.clientX - pull.x);
+  if (e.touches.length !== 1 || !canPull() || (pull.d < 12 && dx > Math.abs(dy))) { pull = null; pullShow(); return }   // a box, the page moved on, something began, or a swipe sideways
+  pull.d = Math.max(0, dy); pull.armed = pull.d >= PULL;
+  pullShow();
+}, {passive: true});
+function pullEnd(go) {
+  const p = pull;
+  if (!p) return;
+  pull = null; pullShow();
+  if (go && p.armed && canPull()) getLatest(false);
+}
+addEventListener('touchend', () => pullEnd(true), {passive: true});
+addEventListener('touchcancel', () => pullEnd(false), {passive: true});
+const swipeBar = () => document.querySelector('.idx'), swipeEls = () => [$('sec-' + S.tab)], swipeHold = () => '', swipeHide = barTipHide, swipeWait = on => { $('loading').hidden = !on; $('loading').classList.toggle('over', on) };
+const swipeFree = () => !!S.key && !!S.data && S.tab !== 'settings' && !document.querySelector('.shade:not([hidden])');
+/* >>> swipe: a finger sideways, the next page of the bar or the one before (2.29.0). One block for both page files:
+   tools/make_tests.py copies it into Tests, which has its own swipeBar, swipeEls, swipeFree, swipeHold, swipeHide and swipeWait. */
+// The page follows the finger; let go far enough, or with a flick, it leaves and the next one comes in beside it. At either
+// end of the bar it only gives a little. Up and down stays the page's own (touch-action). On a chart a finger that slides
+// reads the values, and only a quick flick turns the page. A table that scrolls sideways keeps its finger until it stands at
+// its end. A finger that comes down at the very edge is the browser's. It does what a tap in the bar does, nothing more.
+// Taken from Home Sentinel 6.3.0, where it was tried on the iPhone. New here: Tests is a file of its own, so the page
+// leaves while the other file loads, and that one comes in (swipeIn) once it has something to show.
+const SWIPE = 90, SWIPE_EDGE = 20, FLICK_MS = 260, FLICK = 50;       // px: how far a slow finger must go; how close to the edge is the browser's; what is a flick on a chart
+let swipe = null, swipeGone = null;      // swipe: {el, x, y, on, d, v, t, chart, room} while one finger is down that may turn the page; swipeGone: the page's own link in the bar once another file loads
+const canSwipe = () => !swipeGone && swipeFree() && !(window.visualViewport && visualViewport.scale > 1.01);
+const beside = dir => { const all = [...swipeBar().querySelectorAll('a')], i = all.findIndex(a => a.classList.contains('on')); return i < 0 ? null : all[i + dir] || null };
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+const slide = (el, from, to, ms) => el.animate([{transform: 'translateX(' + from + 'px)'}, {transform: 'translateX(' + to + 'px)'}], {duration: ms, easing: 'cubic-bezier(.22,.7,.3,1)', fill: 'backwards'});
+const swipeShow = x => swipeEls().forEach(el => { el.style.transform = x ? 'translateX(' + x.toFixed(1) + 'px)' : '' });
+const swipeMark = to => swipeBar().querySelectorAll('a').forEach(a => a.classList.toggle('on', a === to));
+function swipeTo(to, dir, d) {
+  const W = innerWidth, still = calm();
+  swipeHide();
+  if (!to.dataset.tab) {        // the other file: this page leaves while that one loads
+    try { sessionStorage.setItem('solar.turn', JSON.stringify([dir, Date.now()])) } catch (e) {}
+    swipeGone = swipeBar().querySelector('a.on'); swipeMark(to);
+    if (!still) { const els = swipeEls(); swipeShow(-dir * W); els.forEach(el => slide(el, d, -dir * W, 260)) }
+    setTimeout(() => { if (swipeGone) swipeWait(true) }, 450);      // a slow connection: the spinning wheel, not an empty page
+    location.href = to.href; return;
+  }
+  // The page that leaves is a picture of itself: a copy after everything else in the document, so that every name still
+  // finds the real one, gone when it is out of sight.
+  const sec = swipeEls()[0], was = sec.getBoundingClientRect(), old = still ? null : sec.cloneNode(true);
+  document.querySelectorAll('.leaving').forEach(x => x.remove());
+  swipeShow(0); setTab(to.dataset.tab, true); scrollTo(0, 0);
+  if (still) return;
+  const now = swipeEls()[0], under = Math.max(0, now.getBoundingClientRect().top - was.top);      // scrolled down: what stood higher than the page begins does not pass over the top bar
+  // the fades of its pictures are found by name too, and the real ones are now in a hidden page, where they paint nothing
+  const names = [...old.querySelectorAll('svg [id]')].map(e => e.id);
+  if (names.length) old.querySelectorAll('svg').forEach(v => { v.innerHTML = names.reduce((h, q) => h.split('id="' + q + '"').join('id="' + q + '-go"').split('#' + q + ')').join('#' + q + '-go)').split('"#' + q + '"').join('"#' + q + '-go"'), v.innerHTML) });
+  old.removeAttribute('data-sec'); old.classList.add('leaving'); old.inert = true; old.setAttribute('aria-hidden', 'true');
+  old.style.cssText = 'left:' + (was.left - d) + 'px;top:' + was.top + 'px;width:' + was.width + 'px;clip-path:inset(' + under + 'px -40px -40px -40px)';
+  document.body.append(old);
+  slide(now, d + dir * W, 0, 260);
+  const gone = slide(old, d, -dir * W, 260); gone.onfinish = gone.oncancel = () => old.remove();
+}
+function swipeEnd(go) {
+  const s = swipe; if (!s) return;
+  swipe = null; ['touchmove', 'touchend', 'touchcancel'].forEach((k, i) => s.el.removeEventListener(k, [swipeMove, swipeUp, swipeStop][i]));
+  if (!s.on) return;
+  const dir = s.d < 0 ? 1 : -1, next = beside(dir), hold = next && swipeHold(), to = hold ? null : next;
+  const flick = s.chart ? Date.now() - s.chart < FLICK_MS && Math.abs(s.d) >= FLICK : Math.abs(s.d) >= SWIPE || (Date.now() - s.t < 90 && s.v * s.d > 0 && Math.abs(s.v) > .35 && Math.abs(s.d) > 30);
+  if (go && flick && canSwipe()) { if (to) { swipeTo(to, dir, s.chart ? 0 : s.d); return } if (hold) toast(hold, 5000) }
+  if (s.chart) return;         // the page stood still under the finger
+  swipeShow(0);
+  if (!calm()) swipeEls().forEach(el => slide(el, to ? s.d : s.d * .2, 0, 180));
+}
+const swipeUp = () => swipeEnd(true), swipeStop = () => swipeEnd(false);
+function swipeMove(e) {
+  if (!swipe) return;
+  const t = e.touches[0], d = t.clientX - swipe.x, dy = t.clientY - swipe.y, now = Date.now();
+  if (e.touches.length !== 1 || !canSwipe()) { swipeEnd(false); return }
+  if (!swipe.on) {
+    if (Math.hypot(d, dy) < 10) return;
+    if (Math.abs(d) < 1.4 * Math.abs(dy) || swipe.room[d > 0 ? 0 : 1]) { swipeEnd(false); return }      // up or down, or neither: the page's own; or the table still has a way to go
+    swipe.on = true;
+  }
+  if (now > swipe.t) swipe.v = (d - swipe.d) / (now - swipe.t);
+  swipe.d = d; swipe.t = now;
+  if (!swipe.chart && !calm()) swipeShow(beside(d < 0 ? 1 : -1) && !swipeHold() ? d : d * .2);
+}
+addEventListener('touchstart', e => {
+  if (swipe) { swipeEnd(false); return }      // a second finger came down
+  const t = e.touches[0], el = e.target;
+  if (e.touches.length !== 1 || !el.closest || !canSwipe() || t.clientX < SWIPE_EDGE || t.clientX > innerWidth - SWIPE_EDGE) return;
+  if (el.closest('nav,input,select,textarea')) return;
+  const box = el.closest('.scroll');
+  swipe = {el, x: t.clientX, y: t.clientY, on: false, d: 0, v: 0, t: Date.now(), chart: el.closest('.ch') ? Date.now() : 0, room: box ? [box.scrollLeft > 1, box.scrollLeft < box.scrollWidth - box.clientWidth - 1] : [false, false]};
+  // on the element itself: new readings can replace it under the finger, and then nothing of it reaches the window any more
+  el.addEventListener('touchmove', swipeMove, {passive: true}); el.addEventListener('touchend', swipeUp, {passive: true}); el.addEventListener('touchcancel', swipeStop, {passive: true});
+}, {passive: true});
+if (window.visualViewport) visualViewport.addEventListener('resize', () => document.documentElement.classList.toggle('zoomed', visualViewport.scale > 1.01));      // a page made larger with two fingers is moved about in every direction
+// Come from the other file with a finger: hidden (class turning, set in <head>) until there is something to show, then in from that side.
+let swipeFrom = 0;
+try { const v = JSON.parse(sessionStorage.getItem('solar.turn')); sessionStorage.removeItem('solar.turn'); if (v && Date.now() - v[1] < 15000 && !calm()) swipeFrom = v[0] } catch (e) {}
+function swipeIn(show) { const dir = swipeFrom; swipeFrom = 0; document.documentElement.classList.remove('turning'); if (dir && show) swipeEls().forEach(el => slide(el, dir * innerWidth, 0, 260)) }
+if (swipeFrom) setTimeout(() => swipeIn(false), 8000); else swipeIn(false);
+addEventListener('pageshow', e => { if (e.persisted && swipeGone) { swipeMark(swipeGone); swipeGone = null; swipeShow(0); swipeWait(false) } });      // back with the browser's own gesture: as it was
+/* <<< swipe */
+const THEME_ICON = {auto: '◐', dark: '☾', light: '☀'}, THEME_NAME = {auto: 'automatic (follows this device)', dark: 'dark', light: 'light'};
+function themeButton() { const v = window.solarTheme ? solarTheme.get() : 'auto', b = $('theme'); b.textContent = THEME_ICON[v]; b.title = 'Theme: ' + THEME_NAME[v]; b.setAttribute('aria-label', 'Theme: ' + THEME_NAME[v] + '. Tap to change.') }
+$('theme').addEventListener('click', () => {
+  if (!window.solarTheme) return;
+  const order = ['auto', 'dark', 'light'], next = order[(order.indexOf(solarTheme.get()) + 1) % 3];
+  solarTheme.set(next); themeButton();
+  toast('Theme: ' + THEME_NAME[next] + '. Remembered on this device.');
+});
+themeButton();
+$('d-per').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.dper = b.dataset.p; store.set('solar.dper', S.dper); renderDays() });
+$('c-range').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.range = +b.dataset.r; store.set('solar.range', S.range); renderCharts() });
+$('sites').addEventListener('click', e => {
+  const b = e.target.closest('[data-open]');
+  if (b) { S.site = +b.dataset.open; setTab('charts', true); scrollTo(0, 0); return }
+  // phone: a tap on a card's name or picture opens or closes the rest of the card
+  const t = e.target.closest('.site-h, .site > .sub, .site > .sys');
+  if (t && isPhone()) toggleSite(t.closest('.site'));
+});
+$('sites').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.site-h[role=button]')) { e.preventDefault(); toggleSite(e.target.closest('.site')) }
+});
+$('ver').addEventListener('click', () => { $('hist').innerHTML = HISTORY.map(h => '<li><b>' + esc(h[0]) + '</b> · ' + esc(h[1]) + ' · ' + esc(h[2]) + '<br>' + esc(h[3]) + '</li>').join(''); $('histdlg').hidden = false });
+$('histclose').addEventListener('click', () => $('histdlg').hidden = true);
+$('histdlg').addEventListener('click', e => { if (e.target.id === 'histdlg') $('histdlg').hidden = true });
+$('lockbtn').addEventListener('click', () => { notifyForget(); store.del('solar.key'); S.key = null; S.data = null; $('sites').innerHTML = ''; $('charts').innerHTML = ''; $('d-table').innerHTML = ''; tell([]); showLock('Locked. The key has been removed from this device.') });
+let rz;
+const ro = new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { if (!S.data) return; if (S.tab === 'charts' || S.tab === 'days') drawAll(); else if (S.tab === 'now') drawSparks() }, 120) });
+ro.observe(document.querySelector('main'));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.key && !fetching) load(true).then(maybeAutoFetch) });
+setInterval(() => { if (!document.hidden && S.key && !fetching) load(true) }, 5 * 60000);
+setInterval(() => { if (S.data) renderHeader() }, 60000);
+// Without a connection the page shows the copy kept on this device (sw.js): look again every minute,
+// and at once when the device reports that the connection is back.
+setInterval(() => { if (S.offline && !document.hidden && S.key && !fetching) load(true) }, 60000);
+window.addEventListener('online', () => { if (S.key && !fetching) load(true) });
+window.addEventListener('offline', () => { S.offline = true; if (S.data) renderHeader() });
+if ('serviceWorker' in navigator && location.protocol !== 'file:') window.addEventListener('load', () => {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  // after an app update, the copies of Tests and the manual are renewed too, also if they are not opened
+  navigator.serviceWorker.ready.then(reg => { if (reg.active && store.get('solar.offlineVer') !== VERSION) { reg.active.postMessage('refresh'); store.set('solar.offlineVer', VERSION) } }).catch(() => {});
+});
+
+$('ver').textContent = 'v' + VERSION + ' · Version history';
+setTab(location.hash.slice(1) || 'now');
+if (location.protocol === 'file:') {
+  $('loading').hidden = true;
+  tell([{html: 'This is the master copy kept in Dropbox. Open the live page at <a href="https://4cgzzrsjs9-lang.github.io/solar-dash/">4cgzzrsjs9-lang.github.io/solar-dash</a>.'}]);
+} else if (!window.crypto || !crypto.subtle || !window.DecompressionStream) {
+  $('loading').hidden = true;
+  tell([{text: 'This browser cannot open the encrypted data. Please update it (Safari 16.4 or later, or a current Chrome).'}]);
+} else load(false);
+}
+</script>
+</body>
+</html>
